@@ -1,18 +1,13 @@
 import React from 'react';
 
-interface ViaPadProps {
+interface PcbViaProps {
   cx: number;
   cy: number;
   activeColor?: string;
   onClick?: () => void;
 }
 
-export const ViaPad: React.FC<ViaPadProps> = ({
-  cx,
-  cy,
-  activeColor = '#f59e0b',
-  onClick
-}) => {
+export const PcbVia: React.FC<PcbViaProps> = ({ cx, cy, activeColor = '#f59e0b', onClick }) => {
   return (
     <g className="cursor-pointer" onClick={onClick}>
       <circle cx={cx} cy={cy} r="6.5" fill="#1e293b" stroke="#334155" strokeWidth="1" />

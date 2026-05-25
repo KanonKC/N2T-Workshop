@@ -1,0 +1,196 @@
+diff --git a/src/components/layers/Layer1_Gates.tsx b/src/components/layers/Layer1_Gates.tsx
+index ee69c41..9493531 100644
+--- a/src/components/layers/Layer1_Gates.tsx
++++ b/src/components/layers/Layer1_Gates.tsx
+@@ -1057,89 +1057,117 @@ export const Layer1_Gates: React.FC = () => {
+           {renderBlueprintVia(100, 50, faA === 1 ? "#06b6d4" : "#475569")}
+           {renderBlueprintVia(110, 130, faB === 1 ? "#06b6d4" : "#475569")}
+           {renderBlueprintVia(250, 70, faXor1 === 1 ? "#06b6d4" : "#475569")}
+-          {renderBlueprintVia(260, 250, faCin === 1 ? "#06b6d4" : "#475569")}
+-
+-          {/* Gates */}
+-          {renderGateBox(180, 70, 'XOR', faXor1 === 1)}
+-          {renderGateBox(180, 150, 'AND', faAnd1 === 1)}
+-          {renderGateBox(360, 110, 'XOR', faSum === 1)}
+-          {renderGateBox(360, 210, 'AND', faAnd2 === 1)}
+-          {renderGateBox(480, 230, 'OR', faCarry === 1)}
+-
+-          {/* Input Interactive Badges */}
+-          <g className="cursor-pointer" onClick={() => toggleFullAdderInput('A')}>
+-            <circle cx="40" cy="50" r="14" fill="#0b0f19" stroke={faA === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={faA === 1 ? { filter: 'url(#neon-glow)' } : undefined} />
+-            <text x="40" y="54" textAnchor="middle" fill={faA === 1 ? "#06b6d4" : "#94a3b8"} className="text-xs font-mono font-black">{faA}</text>
+-            <text x="40" y="74" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">IN A</text>
+-          </g>
+-
+-          <g className="cursor-pointer" onClick={() => toggleFullAdderInput('B')}>
+-            <circle cx="40" cy="130" r="14" fill="#0b0f19" stroke={faB === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={faB === 1 ? { filter: 'url(#neon-glow)' } : undefined} />
+-            <text x="40" y="134" textAnchor="middle" fill={faB === 1 ? "#06b6d4" : "#94a3b8"} className="text-xs font-mono font-black">{faB}</text>
+-            <text x="40" y="154" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">IN B</text>
+-          </g>
+-
+-          <g className="cursor-pointer" onClick={() => toggleFullAdderInput('Cin')}>
+-            <circle cx="40" cy="250" r="14" fill="#0b0f19" stroke={faCin === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={faCin === 1 ? { filter: 'url(#neon-glow)' } : undefined} />
+-            <text x="40" y="254" textAnchor="middle" fill={faCin === 1 ? "#06b6d4" : "#94a3b8"} className="text-xs font-mono font-black">{faCin}</text>
+-            <text x="40" y="274" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">C_IN</text>
+-          </g>
+-
+-          {/* Output Sum & Carry Badges */}
+-          <g transform="translate(520, 110)">
+-            <circle cx="0" cy="0" r="16" fill="#0b0f19" stroke={faSum === 1 ? "#ec4899" : "#3b82f6"} strokeWidth="2" style={faSum === 1 ? { filter: 'url(#neon-glow)' } : undefined} />
+-            <text x="0" y="4" textAnchor="middle" fill={faSum === 1 ? "#ec4899" : "#94a3b8"} className="text-xs font-mono font-black">{faSum}</text>
+-            <text x="0" y="24" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">SUM</text>
+-          </g>
+-
+-          <g transform="translate(520, 230)">
+-            <circle cx="0" cy="0" r="16" fill="#0b0f19" stroke={faCarry === 1 ? "#ec4899" : "#3b82f6"} strokeWidth="2" style={faCarry === 1 ? { filter: 'url(#neon-glow)' } : undefined} />
+-            <text x="0" y="4" textAnchor="middle" fill={faCarry === 1 ? "#ec4899" : "#94a3b8"} className="text-xs font-mono font-black">{faCarry}</text>
+-            <text x="0" y="24" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">C_OUT</text>
+-          </g>
+-        </svg>
+-      </div>
+-    );
+-  };
+-
+-  const renderCombinationalTruthTable = () => {
+-    switch (selectedCircuit) {
+-      case 'MUX':
+-        const muxRows = [
+-          { a: 0, b: 0, sel: 0, out: 0 },
+-          { a: 0, b: 1, sel: 0, out: 0 },
+-          { a: 1, b: 0, sel: 0, out: 1 },
+-          { a: 1, b: 1, sel: 0, out: 1 },
+-          { a: 0, b: 0, sel: 1, out: 0 },
+-          { a: 0, b: 1, sel: 1, out: 1 },
+-          { a: 1, b: 0, sel: 1, out: 0 },
+-          { a: 1, b: 1, sel: 1, out: 1 },
++          {renderBlueprintVia(260, 250              return (
++                <div
++                  key={idx}
++                  className={`grid grid-cols-4 p-2 text-center transition-all ${
++                    isCurrentRow 
++                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
++                      : 'text-slate-400'
++                  }`}
++                >
++                  {isCurrentRow && (
++                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
++                  )}
++                  <span>{row.a}</span>
++                  <span>{row.b}</span>
++                  <span>{row.sel}</span>
++                  <span>{row.out}</span>
++                </div>
++              );
++            })}
++          </div>
++        );
++      case 'HALF_ADDER':
++        const haRows = [
++          { a: 0, b: 0, sum: 0, carry: 0 },
++          { a: 0, b: 1, sum: 1, carry: 0 },
++          { a: 1, b: 0, sum: 1, carry: 0 },
++          { a: 1, b: 1, sum: 0, carry: 1 },
+         ];
+         return (
+           <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
+             <div className="grid grid-cols-4 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
+               <span>A</span>
+               <span>B</span>
+-              <span>Sel</span>
+-              <span className="text-cyber-pink">OUT</span>
++              <span className="text-cyber-cyan">SUM</span>
++              <span className="text-cyber-pink">CARRY</span>
+             </div>
+-            {muxRows.map((row, idx) => {
+-              const isCurrentRow = muxInputs.A === row.a && muxInputs.B === row.b && muxInputs.Sel === row.sel;
++            {haRows.map((row, idx) => {
++              const isCurrentRow = halfAdderInputs.A === row.a && halfAdderInputs.B === row.b;
+               return (
+                 <div
+-         {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
+-      <NandTransistorSandbox />r-slate-800 w-full">
+-                  <button
+-                    onClick={() => setNandPhysA(0)}
+-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
+-                      nandPhysA === 0 ? 'bg-cyber-blue text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
+-                    }`}
+-                  >
+-                    0V (GND)
+-                  </button>
+-                  <button
+-                    onClick={() => setNandPhysA(1)}
+-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
++                  key={idx}
++                  className={`grid grid-cols-4 p-2 text-center transition-all ${
++                    isCurrentRow 
++                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
++                      : 'text-slate-400'
++                  }`}
++                >
++                  {isCurrentRow && (
++                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
++                  )}
++                  <span>{row.a}</span>
++                  <span>{row.b}</span>
++                  <span>{row.sum}</span>
++                  <span>{row.carry}</span>
++                </div>
++              );
++            })}
++          </div>
++        );
++      case 'FULL_ADDER':
++        const faRows = [
++          { a: 0, b: 0, cin: 0, sum: 0, carry: 0 },
++          { a: 0, b: 0, cin: 1, sum: 1, carry: 0 },
++          { a: 0, b: 1, cin: 0, sum: 1, carry: 0 },
++          { a: 0, b: 1, cin: 1, sum: 0, carry: 1 },
++          { a: 1, b: 0, cin: 0, sum: 1, carry: 0 },
++          { a: 1, b: 0, cin: 1, sum: 0, carry: 1 },
++          { a: 1, b: 1, cin: 0, sum: 0, carry: 1 },
++          { a: 1, b: 1, cin: 1, sum: 1, carry: 1 },
++        ];
++        return (
++          <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
++            <div className="grid grid-cols-5 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
++              <span>A</span>
++              <span>B</span>
++              <span>Cin</span>
++              <span className="text-cyber-cyan">SUM</span>
++              <span className="text-cyber-pink">CARRY</span>
++            </div>
++            {faRows.map((row, idx) => {
++              const isCurrentRow = fullAdderInputs.A === row.a && fullAdderInputs.B === row.b && fullAdderInputs.Cin === row.cin;
++              return (
++                <div
++                  key={idx}
++                  className={`grid grid-cols-5 p-2 text-center transition-all ${
++                    isCurrentRow 
++                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
++                      : 'text-slate-400'
++                  }`}
++                >
++                  {isCurrentRow && (
++                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
++                  )}
++                  <span>{row.a}</span>
++                  <span>{row.b}</span>
++                  <span>{row.cin}</span>
++                  <span>{row.sum}</span>
++                  <span>{row.carry}</span>
++                </div>
++              );
++            })}
++          </div>
++        );
++    }
++  };
++
++  return (
++    <div className="flex flex-col gap-6">
++      
++      {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
++      <NandTransistorSandbox />center ${
+                       nandPhysA === 1 ? 'bg-cyber-pink text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
+                     }`}
+                   >

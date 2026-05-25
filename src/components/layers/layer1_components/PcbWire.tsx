@@ -1,20 +1,16 @@
 import React from 'react';
 
-interface PhysWireProps {
+interface PcbWireProps {
   d: string;
   color: 'red' | 'blue' | 'gray';
   width?: number;
   surgeActive?: boolean;
 }
 
-export const PhysWire: React.FC<PhysWireProps> = ({
-  d,
-  color,
-  width = 2.5,
-  surgeActive = false
-}) => {
+export const PcbWire: React.FC<PcbWireProps> = ({ d, color, width = 2.5, surgeActive = false }) => {
   let strokeColor = '#090d16'; // trace background
   let coreColor = '#272d3d'; // inactive gray
+  let coreWidth = width;
   let className = '';
   let style: React.CSSProperties | undefined = undefined;
 
@@ -57,7 +53,7 @@ export const PhysWire: React.FC<PhysWireProps> = ({
         d={d}
         fill="none"
         stroke={coreColor}
-        strokeWidth={width}
+        strokeWidth={coreWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
         className={className}

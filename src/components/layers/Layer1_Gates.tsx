@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { InfoCard } from '../InfoCard';
 import { TipCard } from '../TipCard';
 import { CheckCircle2 } from 'lucide-react';
+
 import { NandTransistorSandbox } from './layer1_components/NandTransistorSandbox';
 
 interface GateConfig {
@@ -661,6 +662,8 @@ export const Layer1_Gates: React.FC = () => {
     return null;
   };
 
+
+
   // --- COMBINATIONAL LOGIC CIRCUITS CALCULATIONS & HELPERS ---
   const muxA = muxInputs.A;
   const muxB = muxInputs.B;
@@ -1127,97 +1130,115 @@ export const Layer1_Gates: React.FC = () => {
               const isCurrentRow = muxInputs.A === row.a && muxInputs.B === row.b && muxInputs.Sel === row.sel;
               return (
                 <div
-         {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
-      <NandTransistorSandbox />r-slate-800 w-full">
-                  <button
-                    onClick={() => setNandPhysA(0)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysA === 0 ? 'bg-cyber-blue text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    0V (GND)
-                  </button>
-                  <button
-                    onClick={() => setNandPhysA(1)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysA === 1 ? 'bg-cyber-pink text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    5V (VDD)
-                  </button>
-                </div>
-              </div>
-
-              {/* Switch B */}
-              <div className="flex flex-col gap-3 bg-slate-950/40 p-3 rounded-lg border border-slate-800/60">
-                <div>
-                  <strong className="text-xs text-slate-300 block font-sans">แรงดันไฟฟ้าขาเข้า B (Input B)</strong>
-                  <span className="text-[10px] text-slate-500 font-sans block mt-0.5">สถานะดิจิทัล: {nandPhysB === 1 ? "1 (HIGH)" : "0 (LOW)"}</span>
-                </div>
-                <div className="flex rounded-lg overflow-hidden border border-slate-800 w-full">
-                  <button
-                    onClick={() => setNandPhysB(0)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysB === 0 ? 'bg-cyber-blue text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    0V (GND)
-                  </button>
-                  <button
-                    onClick={() => setNandPhysB(1)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysB === 1 ? 'bg-cyber-pink text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    5V (VDD)
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Current State Explanation box */}
-            {/* {(() => {
-              const activeA = nandPhysA === 1;
-              const activeB = nandPhysB === 1;
-              const isOut5 = (!activeA || !activeB);
-              
-              return (
-                <div className="flex-grow p-4 bg-slate-950/50 rounded-xl border border-slate-800/80 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase block mb-1.5">สถานะของกระแสไฟฟ้าขาออก (Electric Output Analysis)</span>
-                    <div className="text-xs text-slate-300 font-sans leading-relaxed">
-                      {isOut5 ? (
-                        <p>
-                          ⚡ เนื่องจากป้อนไฟต่ำ <strong className="text-cyber-cyan font-bold font-mono">0V</strong> เข้าฝั่ง 
-                          {(!activeA && !activeB) ? " A และ B " : (!activeA ? " A " : " B ")} 
-                          ส่งผลให้สวิตช์ทรานซิสเตอร์ชนิด <strong className="text-red-400 font-semibold font-mono">PMOS</strong> ด้านบน
-                          {(!activeA && !activeB) ? " ทั้ง Q1 และ Q2 " : (!activeA ? " Q1 " : " Q2 ")} 
-                          สับสวิตช์เชื่อมกระแสไฟฟ้าจากราง VDD กระแสไฟจึงไหลส่องสว่างนำศักย์ไฟฟ้า **5V** ตรงเข้าขั้วเอาต์พุตได้สำเร็จ!
-                        </p>
-                      ) : (
-                        <p>
-                          🕳️ เนื่องจากป้อนไฟสูง <strong className="text-cyber-pink font-bold font-mono">5V</strong> เข้าฝั่ง A และ B ทั้งคู่ 
-                          ทรานซิสเตอร์ชนิด **PMOS ด้านบนตัดการเชื่อมต่อทั้งหมด** ในขณะที่สวิตช์ชนิด 
-                          <strong className="text-cyber-cyan font-semibold font-mono">NMOS ทั้งคู่ (Q3 และ Q4) สับสวิตช์เป็น ON แบบอนุกรม</strong> 
-                          เชื่อมสายกระแสจาก Output ให้ไหลถ่ายโอนพุ่งลงราง Ground ผลลัพธ์ที่ขั้วจึงได้แรงดันไฟต่ำ **0V** เสมอ!
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <span className="text-[10px] text-slate-500 font-sans mt-3 border-t border-slate-900 pt-2 block">
-                    📌 **เคล็ดลับผู้เริ่มเรียน:** นี่คือเหตุผลที่ **NAND Gate** ได้คำตอบเป็น 1 (5V) เกือบทุกกรณี และจะดับเป็น 0 (0V) เฉพาะเมื่อป้อนบิตกระแสไฟฟ้า 1 (5V) เข้ามาพร้อมกันเท่านั้น!
-                  </span>
+                  key={idx}
+                  className={`grid grid-cols-4 p-2 text-center transition-all ${
+                    isCurrentRow 
+                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.sel}</span>
+                  <span>{row.out}</span>
                 </div>
               );
-            })()} */}
-
+            })}
           </div>
+        );
+      case 'HALF_ADDER':
+        const haRows = [
+          { a: 0, b: 0, sum: 0, carry: 0 },
+          { a: 0, b: 1, sum: 1, carry: 0 },
+          { a: 1, b: 0, sum: 1, carry: 0 },
+          { a: 1, b: 1, sum: 0, carry: 1 },
+        ];
+        return (
+          <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
+            <div className="grid grid-cols-4 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
+              <span>A</span>
+              <span>B</span>
+              <span className="text-cyber-cyan">SUM</span>
+              <span className="text-cyber-pink">CARRY</span>
+            </div>
+            {haRows.map((row, idx) => {
+              const isCurrentRow = halfAdderInputs.A === row.a && halfAdderInputs.B === row.b;
+              return (
+                <div
+                  key={idx}
+                  className={`grid grid-cols-4 p-2 text-center transition-all ${
+                    isCurrentRow 
+                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.sum}</span>
+                  <span>{row.carry}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      case 'FULL_ADDER':
+        const faRows = [
+          { a: 0, b: 0, cin: 0, sum: 0, carry: 0 },
+          { a: 0, b: 0, cin: 1, sum: 1, carry: 0 },
+          { a: 0, b: 1, cin: 0, sum: 1, carry: 0 },
+          { a: 0, b: 1, cin: 1, sum: 0, carry: 1 },
+          { a: 1, b: 0, cin: 0, sum: 1, carry: 0 },
+          { a: 1, b: 0, cin: 1, sum: 0, carry: 1 },
+          { a: 1, b: 1, cin: 0, sum: 0, carry: 1 },
+          { a: 1, b: 1, cin: 1, sum: 1, carry: 1 },
+        ];
+        return (
+          <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
+            <div className="grid grid-cols-5 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
+              <span>A</span>
+              <span>B</span>
+              <span>Cin</span>
+              <span className="text-cyber-cyan">SUM</span>
+              <span className="text-cyber-pink">CARRY</span>
+            </div>
+            {faRows.map((row, idx) => {
+              const isCurrentRow = fullAdderInputs.A === row.a && fullAdderInputs.B === row.b && fullAdderInputs.Cin === row.cin;
+              return (
+                <div
+                  key={idx}
+                  className={`grid grid-cols-5 p-2 text-center transition-all ${
+                    isCurrentRow 
+                      ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.cin}</span>
+                  <span>{row.sum}</span>
+                  <span>{row.carry}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+    }
+  };
 
-        </div>
-
-      </div>
+  return (
+    <div className="flex flex-col gap-6">
+      
+      {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
+      <NandTransistorSandbox />
       
       {/* Top selection tabs for gates */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 bg-cyber-slate/20 p-3 rounded-2xl border border-cyber-border/40">

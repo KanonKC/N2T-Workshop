@@ -8,13 +8,7 @@ interface SkeuomorphicSwitchProps {
   onToggle: () => void;
 }
 
-export const SkeuomorphicSwitch: React.FC<SkeuomorphicSwitchProps> = ({
-  cx,
-  cy,
-  value,
-  label,
-  onToggle
-}) => {
+export const SkeuomorphicSwitch: React.FC<SkeuomorphicSwitchProps> = ({ cx, cy, value, label, onToggle }) => {
   const isOn = value === 1;
   return (
     <g transform={`translate(${cx}, ${cy})`} className="cursor-pointer select-none group" onClick={onToggle}>

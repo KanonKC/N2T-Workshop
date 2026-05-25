@@ -6,11 +6,7 @@ interface OutputNodeProps {
   onClick?: () => void;
 }
 
-export const OutputNode: React.FC<OutputNodeProps> = ({
-  isOut5V,
-  outVoltage,
-  onClick
-}) => {
+export const OutputNode: React.FC<OutputNodeProps> = ({ isOut5V, outVoltage, onClick }) => {
   return (
     <g transform="translate(450, 140)" className="cursor-pointer select-none group" onClick={onClick}>
       <circle cx="0" cy="0" r="18" fill="#0b0f19" stroke={isOut5V ? "#ef4444" : "#3b82f6"} strokeWidth="2.5" style={{ filter: 'url(#neon-glow-phys)' }} />

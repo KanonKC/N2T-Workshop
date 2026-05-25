@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { PhysWire } from './PhysWire';
-import { ViaPad } from './ViaPad';
-import { VDDSource, GNDSymbol } from './PowerRails';
+import { TipCard } from '../../TipCard';
+import { PcbWire } from './PcbWire';
+import { PcbVia } from './PcbVia';
+import { VddSource } from './VddSource';
+import { GndSymbol } from './GndSymbol';
+import { PullUpResistor } from './PullUpResistor';
 import { SkeuomorphicSwitch } from './SkeuomorphicSwitch';
 import { TransistorSymbol } from './TransistorSymbol';
 import { OutputNode } from './OutputNode';
-import { TipCard } from '../../TipCard';
 
 export const NandTransistorSandbox: React.FC = () => {
-  // States for Transistor NAND (0 = 0V, 1 = 5V)
   const [nandPhysA, setNandPhysA] = useState<number>(0);
   const [nandPhysB, setNandPhysB] = useState<number>(0);
   const [surgeActive, setSurgeActive] = useState<boolean>(false);
@@ -135,69 +136,64 @@ export const NandTransistorSandbox: React.FC = () => {
             {/* ==================== DETAILED ORTHOGONAL PCB COPPER TRACES ==================== */}
             
             {/* VDD Power Rail (5V) - Always active red */}
-            <PhysWire d="M 40 30 L 500 30" color="red" width={4.5} surgeActive={surgeActive} />
+            <PcbWire d="M 40 30 L 500 30" color="red" width={4.5} surgeActive={surgeActive} />
             
             {/* GND Ground Rail (0V) - Always active blue */}
-            <PhysWire d="M 40 300 L 500 300" color="blue" width={4.5} surgeActive={surgeActive} />
+            <PcbWire d="M 40 300 L 500 300" color="blue" width={4.5} surgeActive={surgeActive} />
 
             {/* VDD connects down to PMOS A Source */}
-            <PhysWire d="M 150 30 L 150 80" color="red" width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 150 30 L 150 80" color="red" width={2.5} surgeActive={surgeActive} />
             
             {/* VDD connects down to PMOS B Source */}
-            <PhysWire d="M 270 30 L 270 80" color="red" width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 270 30 L 270 80" color="red" width={2.5} surgeActive={surgeActive} />
 
             {/* PMOS A Q1 Drain to Output Junction */}
-            <PhysWire d="M 150 100 L 150 140 L 210 140" color={pmosA_ON ? 'red' : 'gray'} width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 150 100 L 150 140 L 210 140" color={pmosA_ON ? 'red' : 'gray'} width={2.5} surgeActive={surgeActive} />
             
             {/* PMOS B Q2 Drain to Output Junction */}
-            <PhysWire d="M 270 100 L 270 140 L 210 140" color={pmosB_ON ? 'red' : 'gray'} width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 270 100 L 270 140 L 210 140" color={pmosB_ON ? 'red' : 'gray'} width={2.5} surgeActive={surgeActive} />
 
             {/* Junction to Output Pin */}
-            <PhysWire d="M 210 140 L 420 140" color={isOut5V ? 'red' : 'blue'} width={3.2} surgeActive={surgeActive} />
+            <PcbWire d="M 210 140 L 420 140" color={isOut5V ? 'red' : 'blue'} width={3.2} surgeActive={surgeActive} />
 
             {/* Output Junction down to NMOS A Q3 Drain */}
-            <PhysWire d="M 210 140 L 210 175" color={isOut0V ? 'blue' : 'gray'} width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 210 140 L 210 175" color={isOut0V ? 'blue' : 'gray'} width={2.5} surgeActive={surgeActive} />
 
             {/* NMOS A Q3 Source to NMOS B Q4 Drain */}
-            <PhysWire d="M 210 195 L 210 235" color={isOut0V ? 'blue' : 'gray'} width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 210 195 L 210 235" color={isOut0V ? 'blue' : 'gray'} width={2.5} surgeActive={surgeActive} />
 
             {/* NMOS B Q4 Source to GND Rail */}
-            <PhysWire d="M 210 255 L 210 300" color="blue" width={2.5} surgeActive={surgeActive} />
+            <PcbWire d="M 210 255 L 210 300" color="blue" width={2.5} surgeActive={surgeActive} />
 
             {/* ----- Control Gates Wires ----- */}
             
             {/* Input A Switch connections to PMOS A (Q1) gate and NMOS B (Q4) gate */}
-            <PhysWire d="M 60 90 L 115 90" color={isA_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
-            <PhysWire d="M 115 90 L 130 90 L 130 245 L 175 245" color={isA_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
+            <PcbWire d="M 60 90 L 115 90" color={isA_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
+            <PcbWire d="M 115 90 L 130 90 L 130 245 L 175 245" color={isA_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
 
             {/* Input B Switch connections to PMOS B (Q2) gate and NMOS A (Q3) gate with jumper bridges */}
-            <PhysWire d="M 60 200 L 122 200 A 8 8 0 0 1 138 200 L 202 200 A 8 8 0 0 1 218 200 L 235 200" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
-            <PhysWire d="M 235 200 L 235 148 A 8 8 0 0 1 235 132 L 235 90" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
-            <PhysWire d="M 175 200 L 175 185" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
+            <PcbWire d="M 60 200 L 122 200 A 8 8 0 0 1 138 200 L 202 200 A 8 8 0 0 1 218 200 L 235 200" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
+            <PcbWire d="M 235 200 L 235 148 A 8 8 0 0 1 235 132 L 235 90" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
+            <PcbWire d="M 175 200 L 175 185" color={isB_5V ? 'red' : 'blue'} width={2} surgeActive={surgeActive} />
 
-            {/* Pull-Up Resistor Schematic Representation (Output node reference to VDD) */}
-            <PhysWire d="M 340 30 L 340 60" color="red" width={1.5} surgeActive={surgeActive} />
-            {/* Resistor zigzag */}
-            <path d="M 340 60 L 335 63 L 345 68 L 335 73 L 345 78 L 335 83 L 345 88 L 340 91 L 340 140" fill="none" stroke={isOut5V ? "#ef4444" : "#475569"} strokeWidth="2" strokeLinejoin="round" />
-            <PhysWire d="M 340 140 L 390 140" color={isOut5V ? 'red' : 'blue'} width={1.5} surgeActive={surgeActive} />
-            <text x="350" y="78" fill="#64748b" fontSize="7.5" fontFamily="monospace">10kΩ</text>
-            <text x="350" y="68" fill="#64748b" fontSize="7" fontFamily="sans-serif">Pull-up</text>
+            {/* Pull-Up Resistor Schematic Representation */}
+            <PullUpResistor isOut5V={isOut5V} surgeActive={surgeActive} />
 
             {/* ==================== PCB VIA PADS ==================== */}
-            <ViaPad cx={150} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
-            <ViaPad cx={270} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
-            <ViaPad cx={340} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
+            <PcbVia cx={150} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
+            <PcbVia cx={270} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
+            <PcbVia cx={340} cy={30} activeColor="#ef4444" onClick={triggerSurge} />
             
-            <ViaPad cx={150} cy={140} activeColor={pmosA_ON ? "#ef4444" : "#1e293b"} onClick={triggerSurge} />
-            <ViaPad cx={270} cy={140} activeColor={pmosB_ON ? "#ef4444" : "#1e293b"} onClick={triggerSurge} />
-            <ViaPad cx={210} cy={140} activeColor={isOut5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
-            <ViaPad cx={340} cy={140} activeColor={isOut5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
-            <ViaPad cx={210} cy={300} activeColor="#3b82f6" onClick={triggerSurge} />
+            <PcbVia cx={150} cy={140} activeColor={pmosA_ON ? "#ef4444" : "#1e293b"} onClick={triggerSurge} />
+            <PcbVia cx={270} cy={140} activeColor={pmosB_ON ? "#ef4444" : "#1e293b"} onClick={triggerSurge} />
+            <PcbVia cx={210} cy={140} activeColor={isOut5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
+            <PcbVia cx={340} cy={140} activeColor={isOut5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
+            <PcbVia cx={210} cy={300} activeColor="#3b82f6" onClick={triggerSurge} />
             
             {/* Signal Branching Vias */}
-            <ViaPad cx={115} cy={90} activeColor={isA_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
-            <ViaPad cx={175} cy={200} activeColor={isB_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
-            <ViaPad cx={235} cy={200} activeColor={isB_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
+            <PcbVia cx={115} cy={90} activeColor={isA_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
+            <PcbVia cx={175} cy={200} activeColor={isB_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
+            <PcbVia cx={235} cy={200} activeColor={isB_5V ? "#ef4444" : "#3b82f6"} onClick={triggerSurge} />
 
             {/* ==================== DYNAMIC SEMICONDUCTOR TRANSISTORS ==================== */}
             <TransistorSymbol x={150} y={90} type="PMOS" label="Q1" tag="PMOS A" isOn={pmosA_ON} gateActive={!isA_5V} onToggle={toggleA} />
@@ -209,8 +205,8 @@ export const NandTransistorSandbox: React.FC = () => {
             <SkeuomorphicSwitch cx={60} cy={90} value={nandPhysA} label="IN A" onToggle={toggleA} />
             <SkeuomorphicSwitch cx={60} cy={200} value={nandPhysB} label="IN B" onToggle={toggleB} />
 
-            <VDDSource x={40} y={30} onClick={triggerSurge} />
-            <GNDSymbol x={40} y={300} onClick={triggerSurge} />
+            <VddSource x={40} y={30} onClick={triggerSurge} />
+            <GndSymbol x={40} y={300} onClick={triggerSurge} />
 
             {/* Output node display */}
             <OutputNode isOut5V={isOut5V} outVoltage={outVoltage} onClick={triggerSurge} />
@@ -305,7 +301,7 @@ export const NandTransistorSandbox: React.FC = () => {
               </div>
             </div>
             
-            <span className="text-[10px] text-slate-550 font-sans mt-3 border-t border-slate-900 pt-2 block">
+            <span className="text-[10px] text-slate-500 font-sans mt-3 border-t border-slate-900 pt-2 block">
               📌 **เคล็ดลับผู้เริ่มเรียน:** นี่คือเหตุผลที่ **NAND Gate** ได้คำตอบเป็น 1 (5V) เกือบทุกกรณี และจะดับเป็น 0 (0V) เฉพาะเมื่อป้อนบิตกระแสไฟฟ้า 1 (5V) เข้ามาพร้อมกันเท่านั้น!
             </span>
           </div>
@@ -313,6 +309,7 @@ export const NandTransistorSandbox: React.FC = () => {
         </div>
 
       </div>
+
     </div>
   );
 };
