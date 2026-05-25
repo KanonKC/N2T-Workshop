@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { InfoCard } from '../InfoCard';
 import { TipCard } from '../TipCard';
 import { RotateCcw, SkipForward, ArrowRight, Activity, Terminal, Binary } from 'lucide-react';
@@ -14,7 +14,302 @@ interface CpuRegs {
   A: number;
   D: number;
   PC: number;
+  [key: string]: number;
 }
+
+// Preset Programs in Hack Assembly
+const PRESET_LOOP_ASM = [
+  "@5",
+  "D=A",
+  "@3",
+  "D=D+A",
+  "@0",
+  "D;JGT"
+];
+
+const PRESET_ADD3_ASM = [
+  "@2",
+  "D=A",
+  "@3",
+  "D=D+A",
+  "@4",
+  "D=D+A"
+];
+
+const PRESET_COUNTDOWN_ASM = [
+  "@5",
+  "D=A",
+  "@1",
+  "D=D-A",
+  "@2",
+  "D;JGT"
+];
+
+const PRESET_FINDMAX_ASM = [
+  "@3",
+  "D=A",
+  "@7",
+  "D=D-A",
+  "@7",
+  "D;JGT",
+  "@7",
+  "D=A"
+];
+
+const PRESET_MULTIPLY_ASM = [
+  "@0",
+  "D=A",
+  "@3",
+  "D=D+A",
+  "@3",
+  "D=D+A"
+];
+
+// Helper to parse assembly line text into a dynamic CpuStep
+const parseAsmToCpuStep = (asmStr: string, address: number): CpuStep => {
+  const asm = asmStr.trim();
+  if (asm.startsWith('@')) {
+    const valStr = asm.substring(1);
+    const val = parseInt(valStr, 10);
+    const isNum = !isNaN(val);
+    const targetVal = isNum ? val : 0;
+    return {
+      address,
+      asm,
+      desc: `โหลดค่าคงที่ ${targetVal} เข้า A-Register`,
+      effect: (r) => {
+        const nextRegs = { ...r, A: targetVal, PC: r.PC + 1 };
+        return { nextRegs, busInfo: `ROM -> A-Register (ส่งค่าคงที่ ${targetVal})` };
+      }
+    };
+  }
+
+  // C-instruction: dest=comp;jump or dest=comp or comp;jump or comp
+  let dest = '';
+  let comp = '';
+  let jump = '';
+
+  let temp = asm;
+  if (temp.includes('=')) {
+    const parts = temp.split('=');
+    dest = parts[0].trim();
+    temp = parts[1];
+  }
+  if (temp.includes(';')) {
+    const parts = temp.split(';');
+    comp = parts[0].trim();
+    jump = parts[1].trim();
+  } else {
+    comp = temp.trim();
+  }
+
+  const descParts: string[] = [];
+  if (comp) descParts.push(`คำนวณ ${comp}`);
+  if (dest) descParts.push(`เก็บใน ${dest}`);
+  if (jump) descParts.push(`กระโดดเมื่อ ${jump}`);
+  const desc = descParts.join(' ') || 'คำสั่งว่าง (NOP)';
+
+  return {
+    address,
+    asm,
+    desc,
+    effect: (r) => {
+      let aluOut = 0;
+      let compDesc = '';
+      const c = comp.replace(/\s+/g, '').toUpperCase();
+
+      if (c === '0') { aluOut = 0; compDesc = '0'; }
+      else if (c === '1') { aluOut = 1; compDesc = '1'; }
+      else if (c === '-1') { aluOut = -1; compDesc = '-1'; }
+      else if (c === 'D') { aluOut = r.D; compDesc = `D (${r.D})`; }
+      else if (c === 'A') { aluOut = r.A; compDesc = `A (${r.A})`; }
+      else if (c === '!D') { aluOut = ~r.D & 0xFFFF; compDesc = `!D`; }
+      else if (c === '!A') { aluOut = ~r.A & 0xFFFF; compDesc = `!A`; }
+      else if (c === '-D') { aluOut = -r.D; compDesc = `-D`; }
+      else if (c === '-A') { aluOut = -r.A; compDesc = `-A`; }
+      else if (c === 'D+1' || c === '1+D') { aluOut = r.D + 1; compDesc = `D+1 (${r.D + 1})`; }
+      else if (c === 'A+1' || c === '1+A') { aluOut = r.A + 1; compDesc = `A+1 (${r.A + 1})`; }
+      else if (c === 'D-1') { aluOut = r.D - 1; compDesc = `D-1 (${r.D - 1})`; }
+      else if (c === 'A-1') { aluOut = r.A - 1; compDesc = `A-1 (${r.A - 1})`; }
+      else if (c === 'D+A' || c === 'A+D') { aluOut = r.D + r.A; compDesc = `D+A (${r.D + r.A})`; }
+      else if (c === 'D-A') { aluOut = r.D - r.A; compDesc = `D-A (${r.D - r.A})`; }
+      else if (c === 'A-D') { aluOut = r.A - r.D; compDesc = `A-D (${r.A - r.D})`; }
+      else if (c === 'D&A' || c === 'A&D') { aluOut = r.D & r.A; compDesc = `D&A`; }
+      else if (c === 'D|A' || c === 'A|D') { aluOut = r.D | r.A; compDesc = `D|A`; }
+      else {
+        aluOut = r.D;
+        compDesc = comp ? `คำนวณ ${comp}` : 'D';
+      }
+
+      // Apply 16-bit word overflow emulation
+      aluOut = aluOut & 0xFFFF;
+      if (aluOut > 32767) {
+        aluOut = aluOut - 65536;
+      }
+
+      let shouldJump = false;
+      const j = jump.toUpperCase();
+      if (j === 'JGT') shouldJump = aluOut > 0;
+      else if (j === 'JEQ') shouldJump = aluOut === 0;
+      else if (j === 'JGE') shouldJump = aluOut >= 0;
+      else if (j === 'JLT') shouldJump = aluOut < 0;
+      else if (j === 'JNE') shouldJump = aluOut !== 0;
+      else if (j === 'JLE') shouldJump = aluOut <= 0;
+      else if (j === 'JMP') shouldJump = true;
+
+      const nextPC = shouldJump ? r.A : r.PC + 1;
+
+      const nextRegs = { ...r };
+      const d = dest.toUpperCase();
+      if (d.includes('A')) nextRegs.A = aluOut;
+      if (d.includes('D')) nextRegs.D = aluOut;
+      nextRegs.PC = nextPC;
+
+      let busInfo = '';
+      if (dest && jump) {
+        busInfo = `ALU (${compDesc}) -> บันทึกเข้า ${dest} & Jump ตรวจสอบ (${aluOut}) ${shouldJump ? `สำเร็จ -> PC=${r.A}` : '-> PC++'}`;
+      } else if (dest) {
+        busInfo = `ALU (${compDesc}) -> บันทึกเข้า ${dest}`;
+      } else if (jump) {
+        busInfo = `Jump ตรวจสอบ (${aluOut}) ${shouldJump ? `สำเร็จ -> PC=${r.A}` : '-> PC++'}`;
+      } else {
+        busInfo = `ALU (${compDesc})`;
+      }
+
+      return { nextRegs, busInfo };
+    }
+  };
+};
+
+// Quick descriptor parser for Custom Editor UI lines
+const parseAsmText = (asmStr: string) => {
+  const asm = asmStr.trim();
+  if (!asm) return { type: 'N/A', desc: 'ว่างเปล่า' };
+  if (asm.startsWith('@')) {
+    const val = parseInt(asm.substring(1), 10);
+    if (isNaN(val)) return { type: 'A', desc: 'A-Register: รอกำหนดค่าคงที่...' };
+    return { type: 'A', desc: `โหลดค่าคงที่ ${val} เข้า A-Register` };
+  }
+
+  let dest = '';
+  let comp = '';
+  let jump = '';
+  let temp = asm;
+
+  if (temp.includes('=')) {
+    const parts = temp.split('=');
+    dest = parts[0].trim();
+    temp = parts[1];
+  }
+  if (temp.includes(';')) {
+    const parts = temp.split(';');
+    comp = parts[0].trim();
+    jump = parts[1].trim();
+  } else {
+    comp = temp.trim();
+  }
+
+  if (!dest && !comp && !jump) {
+    return { type: 'C', desc: 'คำสั่ง NOP เปล่า' };
+  }
+
+  let desc = '';
+  if (dest) desc += `${dest} = `;
+  desc += comp || 'ALU';
+  if (jump) desc += ` (ข้ามเมื่อ ${jump})`;
+
+  return { type: 'C', desc };
+};
+
+// Converts Hack assembly instructions into their 16-bit binary equivalents
+const asmToBinary16 = (asmStr: string): string => {
+  const asm = asmStr.trim();
+  if (!asm) return '0000000000000000';
+  if (asm.startsWith('@')) {
+    const val = parseInt(asm.substring(1), 10);
+    const num = isNaN(val) ? 0 : val;
+    const binary = (num & 0x7FFF).toString(2).padStart(15, '0');
+    return '0' + binary;
+  }
+
+  // C-instruction
+  let dest = '';
+  let comp = '';
+  let jump = '';
+
+  let temp = asm;
+  if (temp.includes('=')) {
+    const parts = temp.split('=');
+    dest = parts[0].trim();
+    temp = parts[1];
+  }
+  if (temp.includes(';')) {
+    const parts = temp.split(';');
+    comp = parts[0].trim();
+    jump = parts[1].trim();
+  } else {
+    comp = temp.trim();
+  }
+
+  // Parse comp (a and c1-c6)
+  let ac = '0000000';
+  const c = comp.replace(/\s+/g, '').toUpperCase();
+  switch (c) {
+    case '0': ac = '0101010'; break;
+    case '1': ac = '0111111'; break;
+    case '-1': ac = '0111010'; break;
+    case 'D': ac = '0001100'; break;
+    case 'A': ac = '0110000'; break;
+    case 'M': ac = '1110000'; break;
+    case '!D': ac = '0001101'; break;
+    case '!A': ac = '0110001'; break;
+    case '!M': ac = '1110001'; break;
+    case '-D': ac = '0001111'; break;
+    case '-A': ac = '0110011'; break;
+    case '-M': ac = '1110011'; break;
+    case 'D+1': case '1+D': ac = '0011111'; break;
+    case 'A+1': case '1+A': ac = '0110111'; break;
+    case 'M+1': case '1+M': ac = '1110111'; break;
+    case 'D-1': ac = '0001110'; break;
+    case 'A-1': ac = '0110010'; break;
+    case 'M-1': ac = '1110010'; break;
+    case 'D+A': case 'A+D': ac = '0000010'; break;
+    case 'D+M': case 'M+D': ac = '1000010'; break;
+    case 'D-A': ac = '0010011'; break;
+    case 'D-M': ac = '1010011'; break;
+    case 'A-D': ac = '0000111'; break;
+    case 'M-D': ac = '1000111'; break;
+    case 'D&A': case 'A&D': ac = '0000000'; break;
+    case 'D&M': case 'M&D': ac = '1000000'; break;
+    case 'D|A': case 'A|D': ac = '0010101'; break;
+    case 'D|M': case 'M|D': ac = '1010101'; break;
+    default: ac = '0001100'; break; // Default to D
+  }
+
+  // Parse dest (d1 d2 d3)
+  const d1 = dest.includes('A') ? '1' : '0';
+  const d2 = dest.includes('D') ? '1' : '0';
+  const d3 = dest.includes('M') ? '1' : '0';
+  const destBits = d1 + d2 + d3;
+
+  // Parse jump (j1 j2 j3)
+  let jumpBits = '000';
+  const j = jump.toUpperCase();
+  if (j === 'JGT') jumpBits = '001';
+  else if (j === 'JEQ') jumpBits = '010';
+  else if (j === 'JGE') jumpBits = '011';
+  else if (j === 'JLT') jumpBits = '100';
+  else if (j === 'JNE') jumpBits = '101';
+  else if (j === 'JLE') jumpBits = '110';
+  else if (j === 'JMP') jumpBits = '111';
+
+  return '111' + ac + destBits + jumpBits;
+};
+
+// Spaced binary formatting helper (xxxx xxxx xxxx xxxx)
+const formatBinary16 = (bin: string): string => {
+  return `${bin.substring(0, 4)} ${bin.substring(4, 8)} ${bin.substring(8, 12)} ${bin.substring(12, 16)}`;
+};
 
 export const Layer4_CPU: React.FC = () => {
   const [regs, setRegs] = useState<CpuRegs>({ A: 0, D: 0, PC: 0 });
@@ -24,77 +319,65 @@ export const Layer4_CPU: React.FC = () => {
   const [showBlueprint, setShowBlueprint] = useState<boolean>(false);
   const [showCheatsheet, setShowCheatsheet] = useState<boolean>(false);
 
+  // Program selection and custom assembly states
+  const [programPreset, setProgramPreset] = useState<string>('loop');
+  const [customAsm, setCustomAsm] = useState<string[]>([
+    "@10",
+    "D=A",
+    "@5",
+    "D=D-A",
+    "@0",
+    "D;JEQ"
+  ]);
+
+  const cpuProgram = useMemo(() => {
+    let asmList = PRESET_LOOP_ASM;
+    if (programPreset === 'add3') {
+      asmList = PRESET_ADD3_ASM;
+    } else if (programPreset === 'countdown') {
+      asmList = PRESET_COUNTDOWN_ASM;
+    } else if (programPreset === 'findmax') {
+      asmList = PRESET_FINDMAX_ASM;
+    } else if (programPreset === 'multiply') {
+      asmList = PRESET_MULTIPLY_ASM;
+    } else if (programPreset === 'custom') {
+      asmList = customAsm;
+    }
+    return asmList.map((asm, idx) => parseAsmToCpuStep(asm, idx));
+  }, [programPreset, customAsm]);
+
   // 16-Bit Custom Instruction Sandbox (MSB to LSB: index 0 is bit 15, index 15 is bit 0)
   // Pre-loaded with custom C-Instruction "D=D+A;JGT" -> 1110 0000 1001 0001
   const [customInst, setCustomInst] = useState<number[]>([1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1]);
 
-  // Program instruction presets
-  const cpuProgram: CpuStep[] = [
-    {
-      address: 0,
-      asm: "@5",
-      desc: "โหลดค่าคงที่ 5 เข้า A-Register",
-      effect: (r) => {
-        const nextRegs = { ...r, A: 5, PC: r.PC + 1 };
-        return { nextRegs, busInfo: "ROM -> A-Register (ส่งค่า 5)" };
-      }
-    },
-    {
-      address: 1,
-      asm: "D=A",
-      desc: "คัดลอกค่าใน A-Register (5) ไปเก็บไว้ใน D-Register",
-      effect: (r) => {
-        const nextRegs = { ...r, D: r.A, PC: r.PC + 1 };
-        return { nextRegs, busInfo: "A-Register -> ALU -> D-Register (ส่งค่า 5)" };
-      }
-    },
-    {
-      address: 2,
-      asm: "@3",
-      desc: "โหลดค่าคงที่ 3 เข้า A-Register",
-      effect: (r) => {
-        const nextRegs = { ...r, A: 3, PC: r.PC + 1 };
-        return { nextRegs, busInfo: "ROM -> A-Register (ส่งค่า 3)" };
-      }
-    },
-    {
-      address: 3,
-      asm: "D=D+A",
-      desc: "คำนวณผลรวม D (5) + A (3) โดยใช้ ALU แล้วเซตค่าเก็บคืนใส่ D-Register",
-      effect: (r) => {
-        const sumVal = r.D + r.A;
-        const nextRegs = { ...r, D: sumVal, PC: r.PC + 1 };
-        return { nextRegs, busInfo: "A & D -> ALU -> D-Register (ส่งค่าคำนวณ 8)" };
-      }
-    },
-    {
-      address: 4,
-      asm: "@0",
-      desc: "โหลดตำแหน่งที่อยู่โค้ดที่ 0 เข้า A-Register",
-      effect: (r) => {
-        const nextRegs = { ...r, A: 0, PC: r.PC + 1 };
-        return { nextRegs, busInfo: "ROM -> A-Register (เตรียมพิกัด JUMP)" };
-      }
-    },
-    {
-      address: 5,
-      asm: "D;JGT",
-      desc: "ถ้าค่าใน D-Register มากกว่า 0 (ซึ่งขณะนี้มีค่าเป็น 8) ให้สลับการประมวลผล (JUMP) ไปที่บรรทัดชิป A (0)",
-      effect: (r) => {
-        const nextPC = r.D > 0 ? r.A : r.PC + 1;
-        const nextRegs = { ...r, PC: nextPC };
-        return { nextRegs, busInfo: r.D > 0 ? "PC = A-Register (กระโดดกลับไปเริ่มทำงานใหม่!)" : "PC = PC + 1" };
-      }
+  const isIdle = busActive === 'idle';
+  const isAInst = busActive.startsWith('@');
+  const isCInst = !isIdle && !isAInst;
+  const isJumpInst = !isIdle && !isAInst && busActive.includes(';');
+
+  const destPart = useMemo(() => {
+    if (!busActive.includes('=')) return '';
+    return busActive.split('=')[0].trim();
+  }, [busActive]);
+
+  const compPart = useMemo(() => {
+    let part = busActive;
+    if (part.includes('=')) {
+      part = part.split('=')[1];
     }
-  ];
+    if (part.includes(';')) {
+      part = part.split(';')[0];
+    }
+    return part.trim();
+  }, [busActive]);
 
   // Execute a single micro-clock step
   const handleSingleStep = () => {
     const currentPC = regs.PC >= cpuProgram.length ? 0 : regs.PC;
     const currentStep = cpuProgram[currentPC];
-    
+
     const { nextRegs, busInfo } = currentStep.effect(regs);
-    
+
     setBusActive(currentStep.asm);
     setBusData(busInfo);
     setRegs(nextRegs);
@@ -118,7 +401,7 @@ export const Layer4_CPU: React.FC = () => {
 
   const parseInstruction = (bits: number[]) => {
     const isA = bits[0] === 0;
-    
+
     if (isA) {
       // 15-bit address constant
       let val = 0;
@@ -135,7 +418,7 @@ export const Layer4_CPU: React.FC = () => {
     } else {
       // C-instruction: i xx a cccccc ddd jjj
       const a = bits[3];
-      
+
       // ALU bits c1..c6: bits[4..9]
       const c1 = bits[4];
       const c2 = bits[5];
@@ -144,22 +427,22 @@ export const Layer4_CPU: React.FC = () => {
       const c5 = bits[8];
       const c6 = bits[9];
       const cCode = `${c1}${c2}${c3}${c4}${c5}${c6}`;
-      
+
       // Dest bits d1..d3: bits[10..12]
       const d1 = bits[10];
       const d2 = bits[11];
       const d3 = bits[12];
-      
+
       // Jump bits j1..j3: bits[13..15]
       const j1 = bits[13];
       const j2 = bits[14];
       const j3 = bits[15];
       const jCode = `${j1}${j2}${j3}`;
-      
+
       let compStr = '';
       let compDesc = '';
       const operandStr = a === 0 ? 'A' : 'M';
-      
+
       switch (cCode) {
         case '101010': compStr = '0'; compDesc = 'เคลียร์บอร์ดคำนวณให้ปล่อยกระแสออกเป็น 0'; break;
         case '111111': compStr = '1'; compDesc = 'สั่ง ALU จ่ายไฟเป็นค่าคงที่ 1'; break;
@@ -179,17 +462,17 @@ export const Layer4_CPU: React.FC = () => {
         case '000111': compStr = `${operandStr}-D`; compDesc = `คำนวณหักล้าง ${operandStr} ลบด้วย D (${operandStr} - D)`; break;
         case '000000': compStr = `D&${operandStr}`; compDesc = `ทำตรรกะ And เชิงบิตระหว่าง D และ ${operandStr} (D & ${operandStr})`; break;
         case '010101': compStr = `D|${operandStr}`; compDesc = `ทำตรรกะ Or เชิงบิตระหว่าง D และ ${operandStr} (D | ${operandStr})`; break;
-        default: 
+        default:
           compStr = `ALU_OP(${cCode})`;
           compDesc = `คำนวณพิเศษตามขาเกตควบคุม ALU [zx:${c1}, nx:${c2}, zy:${c3}, ny:${c4}, f:${c5}, no:${c6}]`;
       }
-      
+
       let destStr = '';
       let destDesc = '';
       if (d1 === 1) destStr += 'A';
       if (d2 === 1) destStr += 'D';
       if (d3 === 1) destStr += 'M';
-      
+
       if (destStr) {
         const destArr = [];
         if (d1 === 1) destArr.push('A-Register');
@@ -199,7 +482,7 @@ export const Layer4_CPU: React.FC = () => {
       } else {
         destDesc = 'ไม่มีการเขียนผลลัพธ์เก็บลงในหน่วยความจำใด ๆ (คำนวณเปรียบเทียบตรรกะเปล่า)';
       }
-      
+
       let jumpStr = '';
       let jumpDesc = '';
       switch (jCode) {
@@ -212,7 +495,7 @@ export const Layer4_CPU: React.FC = () => {
         case '111': jumpStr = 'JMP'; jumpDesc = 'สั่งกระโดดข้ามลำดับ (Unconditional JUMP) ไปทำงานบรรทัดชี้ใน A-Register โดยไม่มีเงื่อนไขใด ๆ'; break;
         default: jumpStr = ''; jumpDesc = 'รันคำสั่งแถวถัดไปตามปกติโดยปล่อยให้ตัวนับบวกเพิ่มทีละ 1 (PC = PC + 1)';
       }
-      
+
       let asmStr = '';
       if (destStr) {
         asmStr += `${destStr}=`;
@@ -221,7 +504,7 @@ export const Layer4_CPU: React.FC = () => {
       if (jumpStr) {
         asmStr += `;${jumpStr}`;
       }
-      
+
       return {
         type: 'C',
         asm: asmStr,
@@ -236,26 +519,27 @@ export const Layer4_CPU: React.FC = () => {
   };
 
   const renderCpuBlueprintSVG = () => {
-    const isAInst = busActive === '@5' || busActive === '@3' || busActive === '@0';
-    const isCInst = busActive === 'D=A' || busActive === 'D=D+A';
-    const isJumpInst = busActive === 'D;JGT';
-    const isIdle = busActive === 'idle';
-
     const activeROM_Decoder = !isIdle;
     const activeROM_MuxA = isAInst;
     const activeMuxA_AReg = isAInst;
-    const activeDec_LoadA = isAInst;
-    const activeAReg_MuxAM = isCInst || isJumpInst;
+    const activeDec_LoadA = isAInst || (!isIdle && destPart.includes('A'));
+    const activeAReg_MuxAM = isCInst;
     const activeMuxAM_ALU = isCInst;
-    const activeDReg_ALU = busActive === 'D=D+A' || isJumpInst;
-    const activeALU_DReg = isCInst;
-    const activeDec_LoadD = isCInst;
-    const activeDec_ALU = isCInst || isJumpInst;
+    const activeDReg_ALU = !isIdle && (compPart.includes('D') || isJumpInst);
+    const activeALU_DReg = !isIdle && destPart.includes('D');
+    const activeDec_LoadD = !isIdle && destPart.includes('D');
+    const activeDec_ALU = isCInst;
     const activeDec_Jump = isJumpInst;
     const activeALU_Jump = isJumpInst;
     const activeJump_LoadPC = isJumpInst;
     const activeAReg_PC = isJumpInst;
     const activePC_ROM = !isIdle;
+
+    const getAluOpText = () => {
+      if (isIdle) return "Standby";
+      if (isAInst) return "A-Register";
+      return compPart || "Standby";
+    };
 
     const drawWire = (d: string, isActive: boolean, colorType: 'cyan' | 'green' | 'pink' | 'purple') => {
       let color = '#334155'; // slate-700
@@ -329,7 +613,7 @@ export const Layer4_CPU: React.FC = () => {
         {/* ==================== WIRING ==================== */}
         {/* ROM to Decoder */}
         {drawWire("M 160 110 L 200 110", activeROM_Decoder, 'cyan')}
-        
+
         {/* ROM to Mux A input B */}
         {drawWire("M 160 110 L 175 110 L 175 40 L 340 40 L 340 175 L 365 175", activeROM_MuxA, 'cyan')}
 
@@ -386,7 +670,7 @@ export const Layer4_CPU: React.FC = () => {
           <rect x="0" y="0" width="110" height="80" rx="8" fill="#0f172a" stroke={activePC_ROM ? "#06b6d4" : "#475569"} strokeWidth="2" style={activePC_ROM ? { filter: 'url(#neon-glow)' } : undefined} />
           <text x="55" y="24" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="bold" fontFamily="monospace">ROM (Code)</text>
           <text x="55" y="48" textAnchor="middle" fill="#06b6d4" fontSize="16" fontWeight="black" fontFamily="monospace">
-            {isIdle ? "idle" : cpuProgram[regs.PC % cpuProgram.length]?.asm}
+            {isIdle ? "idle" : (cpuProgram[regs.PC % cpuProgram.length]?.asm || "idle")}
           </text>
           <text x="55" y="68" textAnchor="middle" fill="#64748b" fontSize="8" fontFamily="sans-serif">Instruction Memory</text>
         </g>
@@ -408,7 +692,7 @@ export const Layer4_CPU: React.FC = () => {
           <text x="0" y="-8" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="monospace">Mux A</text>
           <text x="-12" y="-14" fill="#64748b" fontSize="6" fontFamily="monospace">ALU</text>
           <text x="-12" y="18" fill="#64748b" fontSize="6" fontFamily="monospace">ROM</text>
-          <path d={isAInst ? "M -10 15 L 8 0" : "M -10 -15 L 8 0"} fill="none" stroke={isAInst ? "#06b6d4" : "#ec4899"} strokeWidth="2" strokeLinecap="round" />
+          <path d={isAInst ? "M -10 15 L 8 0" : "M -10 -15 L 8 0"} fill="none" stroke={isAInst ? "#06b6d4" : (!isIdle && destPart.includes('A') ? "#ec4899" : "#334155")} strokeWidth="2" strokeLinecap="round" />
         </g>
 
         {/* A-REGISTER */}
@@ -445,7 +729,7 @@ export const Layer4_CPU: React.FC = () => {
           <polygon points="670,160 670,205 685,220 670,235 670,280 740,250 740,190" fill="#0f172a" stroke={activeDec_ALU ? "#a855f7" : "#475569"} strokeWidth="2" style={activeDec_ALU ? { filter: 'url(#neon-glow)' } : undefined} />
           <text x="710" y="210" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="bold" fontFamily="monospace">ALU</text>
           <text x="710" y="235" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold" fontFamily="monospace">
-            {busActive === 'D=D+A' ? `${regs.D - regs.A}+${regs.A}` : busActive === 'D=A' ? `${regs.A}` : "Standby"}
+            {getAluOpText()}
           </text>
         </g>
 
@@ -464,10 +748,10 @@ export const Layer4_CPU: React.FC = () => {
           <rect x="0" y="0" width="100" height="70" rx="8" fill="#0f172a" stroke={activeDec_Jump ? "#10b981" : "#475569"} strokeWidth="2" style={activeDec_Jump ? { filter: 'url(#neon-glow)' } : undefined} />
           <text x="50" y="20" textAnchor="middle" fill="#94a3b8" fontSize="8" fontWeight="bold" fontFamily="monospace">JUMP LOGIC</text>
           <text x="50" y="42" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
-            {isJumpInst ? `D=${regs.D} > 0` : "Standby"}
+            {isJumpInst ? `เงื่อนไข: ${busActive.split(';')[1] || 'JMP'}` : "Standby"}
           </text>
           <text x="50" y="58" textAnchor="middle" fill={isJumpInst ? "#10b981" : "#64748b"} fontSize="8" fontFamily="sans-serif">
-            {isJumpInst ? "JUMP SUCCESS" : "NO JUMP"}
+            {isJumpInst ? "JUMP ACTIVE" : "NO JUMP"}
           </text>
         </g>
 
@@ -481,11 +765,8 @@ export const Layer4_CPU: React.FC = () => {
         {/* INTERACTIVE SIGNAL LABELS AND LEGENDS */}
         <g transform="translate(410, 445)">
           <text x="0" y="0" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="sans-serif">
-            {isIdle ? "ระบบสแตนด์บาย — กด 'เคาะทีละคำสั่ง' ด้านบนเพื่อเริ่มจำลอง" :
-             isAInst ? `⚡ คำสั่ง ${busActive} โหลดค่าคงที่ ${regs.A} ลง A-Register` :
-             busActive === 'D=A' ? `⚡ คำสั่ง D=A ส่งข้อมูลจาก A-Register (${regs.A}) ผ่าน ALU ไปบันทึกลง D-Register` :
-             busActive === 'D=D+A' ? `⚡ คำสั่ง D=D+A ใช้ ALU คำนวณผลรวม D (${regs.D - regs.A}) + A (${regs.A}) = ${regs.D} ลง D-Register` :
-             `⚡ คำสั่งกระโดดแบบเงื่อนไข: ตรวจสอบความจริง D > 0 หรือไม่ (ซึ่ง D=${regs.D} > 0 สำเร็จ) ส่งผลให้ PC โหลดค่าเป้าหมายจาก A (${regs.A})`}
+            {isIdle ? "ระบบสแตนด์บาย — เลือกชุดคำสั่งหรือกด 'เคาะทีละคำสั่ง' ด้านบนเพื่อเริ่มจำลอง" :
+              `⚡ คำสั่ง ${busActive}: ${busData}`}
           </text>
         </g>
       </svg>
@@ -494,10 +775,10 @@ export const Layer4_CPU: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      
+
       {/* 16-Bit Hack Instruction Sandbox Builder */}
       <div className="glass-panel p-5 rounded-2xl border border-cyber-border/60 flex flex-col gap-4">
-        
+
         <div className="flex justify-between items-center border-b border-slate-800 pb-3 flex-wrap gap-3">
           <div>
             <h3 className="text-xs font-mono uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
@@ -527,12 +808,12 @@ export const Layer4_CPU: React.FC = () => {
             <h4 className="text-xs font-bold text-cyber-cyan border-b border-slate-800/50 pb-1.5 font-mono uppercase flex items-center gap-1">
               <span>📋 คู่มือการถอดรหัสคำสั่ง (HACK Machine Language Specifications)</span>
             </h4>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              
+
               {/* Left Column: Opcode, a-bit, destinations */}
               <div className="space-y-3">
-                
+
                 {/* Opcode */}
                 <div className="bg-slate-950/40 p-2.5 rounded border border-cyber-purple/20">
                   <strong className="text-cyber-purple font-mono text-xs block mb-0.5">บิต #15 (Opcode): กำหนดชนิดคำสั่ง</strong>
@@ -566,23 +847,23 @@ export const Layer4_CPU: React.FC = () => {
 
               {/* Right Column: ALU controls & Jump options */}
               <div className="space-y-3">
-                
+
                 {/* ALU Control Flags */}
                 <div className="bg-slate-950/40 p-2.5 rounded border border-cyber-pink/20">
                   <strong className="text-cyber-pink font-mono text-xs block mb-0.5">บิต #11 - #6 (c1 - c6): ควบคุมการคำนวณ (ALU Formulas)</strong>
                   <div className="grid grid-cols-2 gap-2 text-slate-400 font-mono text-[10px]">
                     <div>
-                      • <code className="text-white font-mono">101010</code> = <strong className="text-white">0</strong><br/>
-                      • <code className="text-white font-mono">111111</code> = <strong className="text-white">1</strong><br/>
-                      • <code className="text-white font-mono">111010</code> = <strong className="text-white">-1</strong><br/>
-                      • <code className="text-white font-mono">001100</code> = <strong className="text-white">D</strong><br/>
+                      • <code className="text-white font-mono">101010</code> = <strong className="text-white">0</strong><br />
+                      • <code className="text-white font-mono">111111</code> = <strong className="text-white">1</strong><br />
+                      • <code className="text-white font-mono">111010</code> = <strong className="text-white">-1</strong><br />
+                      • <code className="text-white font-mono">001100</code> = <strong className="text-white">D</strong><br />
                       • <code className="text-white font-mono">110000</code> = <strong className="text-white">A / M</strong>
                     </div>
                     <div>
-                      • <code className="text-white font-mono">001101</code> = <strong className="text-white">!D</strong> (Not D)<br/>
-                      • <code className="text-white font-mono">011111</code> = <strong className="text-white">D + 1</strong><br/>
-                      • <code className="text-white font-mono">000010</code> = <strong className="text-white">D + A / M</strong><br/>
-                      • <code className="text-white font-mono">000000</code> = <strong className="text-white">D & A / M</strong><br/>
+                      • <code className="text-white font-mono">001101</code> = <strong className="text-white">!D</strong> (Not D)<br />
+                      • <code className="text-white font-mono">011111</code> = <strong className="text-white">D + 1</strong><br />
+                      • <code className="text-white font-mono">000010</code> = <strong className="text-white">D + A / M</strong><br />
+                      • <code className="text-white font-mono">000000</code> = <strong className="text-white">D & A / M</strong><br />
                       • <code className="text-white font-mono">010101</code> = <strong className="text-white">D | A / M</strong>
                     </div>
                   </div>
@@ -593,15 +874,15 @@ export const Layer4_CPU: React.FC = () => {
                   <strong className="text-amber-400 font-mono text-xs block mb-0.5">บิต #2 - #0 (j1, j2, j3): ควบคุมการข้ามพิกัดคำสั่ง (PC Jump)</strong>
                   <div className="grid grid-cols-2 gap-2 text-slate-400 font-mono text-[10px]">
                     <div>
-                      • <code className="text-white font-mono">000</code> = <strong>null</strong> (รันแถวถัดไป)<br/>
-                      • <code className="text-white font-mono">001</code> = <strong className="text-white">JGT</strong> (ข้ามถ้า ALU &gt; 0)<br/>
-                      • <code className="text-white font-mono">010</code> = <strong className="text-white">JEQ</strong> (ข้ามถ้า ALU == 0)<br/>
+                      • <code className="text-white font-mono">000</code> = <strong>null</strong> (รันแถวถัดไป)<br />
+                      • <code className="text-white font-mono">001</code> = <strong className="text-white">JGT</strong> (ข้ามถ้า ALU &gt; 0)<br />
+                      • <code className="text-white font-mono">010</code> = <strong className="text-white">JEQ</strong> (ข้ามถ้า ALU == 0)<br />
                       • <code className="text-white font-mono">011</code> = <strong className="text-white">JGE</strong> (ข้ามถ้า ALU &gt;= 0)
                     </div>
                     <div>
-                      • <code className="text-white font-mono">100</code> = <strong className="text-white">JLT</strong> (ข้ามถ้า ALU &lt; 0)<br/>
-                      • <code className="text-white font-mono">101</code> = <strong className="text-white">JNE</strong> (ข้ามถ้า ALU != 0)<br/>
-                      • <code className="text-white font-mono">110</code> = <strong className="text-white">JLE</strong> (ข้ามถ้า ALU &lt;= 0)<br/>
+                      • <code className="text-white font-mono">100</code> = <strong className="text-white">JLT</strong> (ข้ามถ้า ALU &lt; 0)<br />
+                      • <code className="text-white font-mono">101</code> = <strong className="text-white">JNE</strong> (ข้ามถ้า ALU != 0)<br />
+                      • <code className="text-white font-mono">110</code> = <strong className="text-white">JLE</strong> (ข้ามถ้า ALU &lt;= 0)<br />
                       • <code className="text-white font-mono">111</code> = <strong className="text-white">JMP</strong> (ข้ามทันทีไร้เงื่อนไข)
                     </div>
                   </div>
@@ -621,11 +902,11 @@ export const Layer4_CPU: React.FC = () => {
           <div className="flex flex-wrap justify-between items-center gap-2 overflow-x-auto py-1">
             {customInst.map((val, idx) => {
               const bitIndex = 15 - idx;
-              
+
               // Color coding based on Hack architecture fields
               let colorClass = 'border-slate-700 hover:border-slate-500 text-slate-400';
               let fieldLabel = '';
-              
+
               if (customInst[0] === 0) {
                 // For A-Instruction: Bit 15 is Opcode, Bits 14-0 are Address constant
                 if (bitIndex === 15) {
@@ -662,7 +943,7 @@ export const Layer4_CPU: React.FC = () => {
                 <div key={idx} className="flex flex-col items-center gap-1 min-w-[36px]">
                   {/* Bit index */}
                   <span className="text-[8px] font-mono text-slate-500">#{bitIndex}</span>
-                  
+
                   {/* Bit toggle button */}
                   <button
                     onClick={() => {
@@ -687,7 +968,7 @@ export const Layer4_CPU: React.FC = () => {
             const parsed = parseInstruction(customInst);
             return (
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 bg-cyber-bg/50 p-4 rounded-xl border border-cyber-border/40 mt-1">
-                
+
                 {/* Assembly display */}
                 <div className="md:col-span-4 flex flex-col justify-center items-center border-b md:border-b-0 md:border-r border-slate-800 pb-3 md:pb-0 md:pr-4 text-center">
                   <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase">ถอดภาษาแอสเซมบลี (Assembly Output)</span>
@@ -716,8 +997,38 @@ export const Layer4_CPU: React.FC = () => {
 
       {/* Upper execution deck */}
       <div className="glass-panel p-4 rounded-2xl border border-cyber-border/60 flex flex-wrap items-center justify-between gap-4">
-        
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Dropdown for Preset Program selection */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono text-slate-400">ชุดคำสั่ง (Instruction Set):</span>
+            <select
+              value={programPreset}
+              onChange={(e) => {
+                const val = e.target.value;
+                setProgramPreset(val);
+                setRegs({ A: 0, D: 0, PC: 0 });
+                setBusActive('idle');
+                setBusData('');
+                setConsoleLogs([`[Program loaded] โหลดโปรแกรม: ${val === 'loop' ? 'วนลูปคำนวณ 5 + 3 (เดิม)' :
+                    val === 'add3' ? 'บวกเลข 3 ตัวติดกัน (2 + 3 + 4)' :
+                      val === 'countdown' ? 'ลูปตัวนับถอยหลังนับถอยหลังจาก 5 ถึง 0' :
+                        val === 'findmax' ? 'หาค่าสูงสุดเปรียบเทียบระหว่าง 3 และ 7' :
+                          val === 'multiply' ? 'จำลองสมการคูณ 3 x 2 ด้วยการบวกสะสมซ้ำ' :
+                            'กำหนดชุดคำสั่งด้วยตนเอง (Custom)'
+                  }`]);
+              }}
+              className="bg-slate-900 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:border-cyber-cyan transition-colors cursor-pointer"
+            >
+              <option value="loop">บวกเลข 2 ตัวติดกัน (5 + 3)</option>
+              <option value="add3">บวกเลข 3 ตัวติดกัน (2 + 3 + 4)</option>
+              <option value="countdown">ลูปตัวนับถอยหลัง (Countdown Loop)</option>
+              <option value="findmax">ตรวจสอบเปรียบเทียบหาค่าสูงสุด (Find Max)</option>
+              <option value="multiply">การคูณเลขแบบบวกสะสม (Multiply via Add)</option>
+              <option value="custom">กำหนดคำสั่งเอง (Custom Instructions)</option>
+            </select>
+          </div>
+
           <button
             onClick={handleSingleStep}
             className="flex items-center gap-1.5 px-4 py-2.5 bg-cyber-cyan text-slate-900 font-bold rounded-xl text-xs cursor-pointer shadow-neon-cyan/15 hover:scale-[1.02] active:scale-95 transition-all"
@@ -749,12 +1060,12 @@ export const Layer4_CPU: React.FC = () => {
 
       {/* Grid: CPU board visualization vs Console Log */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
+
         {/* Core Visual CPU Board */}
         <div className={`glass-panel p-6 rounded-2xl border border-cyber-border/60 flex flex-col justify-between min-h-[460px] relative overflow-hidden transition-all duration-500 ${
           showBlueprint ? 'lg:col-span-12' : 'lg:col-span-8'
         }`}>
-          
+
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xs font-mono uppercase text-slate-500 tracking-wider">
               ชิปประมวลผลซีพียูเสมือน (Interactive CPU Architecture Board)
@@ -767,20 +1078,28 @@ export const Layer4_CPU: React.FC = () => {
             </button>
           </div>
 
-          {showBlueprint ? (
-            <div className="flex-grow flex items-center justify-center p-2 relative min-h-[480px]">
-              {renderCpuBlueprintSVG()}
-              
-              <TipCard className="absolute bottom-2 left-2 z-10 max-w-[340px]">
-                <span className="text-cyber-cyan font-semibold">การไหลของกระแสไฟฟ้า:</span> ทดลองกดปุ่ม <span className="text-white font-semibold">เคาะทีละคำสั่ง</span> ด้านบน เพื่อสังเกตการณ์ถอดรหัสบิตและการส่งผ่านข้อมูลบนรถบัส (Buses) ไปยังรีจิสเตอร์และหน่วยคำนวณ ALU ในแต่ละคำสั่งประมวลผลจริง!
-              </TipCard>
-            </div>
-          ) : (
-            <div className="flex-grow flex flex-col justify-between gap-6 py-4">
-              
+          <div className={`flex-grow flex flex-col transition-all duration-500 ${
+            showBlueprint ? 'lg:grid lg:grid-cols-12 gap-6 items-stretch' : 'gap-4 py-4'
+          }`}>
+
+            {/* Left Column: Blueprint */}
+            {showBlueprint && (
+              <div className="lg:col-span-7 flex flex-col items-center justify-center p-2 relative min-h-[480px] bg-slate-950/20 rounded-2xl border border-slate-800/80">
+                {renderCpuBlueprintSVG()}
+                <TipCard className="absolute bottom-2 left-2 z-10 max-w-[340px]">
+                  <span className="text-cyber-cyan font-semibold">การไหลของกระแสไฟฟ้า:</span> ทดลองกดปุ่ม <span className="text-white font-semibold">เคาะทีละคำสั่ง</span> ด้านบน เพื่อสังเกตการณ์ถอดรหัสบิตและการส่งผ่านข้อมูลบนรถบัส (Buses) ไปยังรีจิสเตอร์และหน่วยคำนวณ ALU ในแต่ละคำสั่งประมวลผลจริง!
+                </TipCard>
+              </div>
+            )}
+
+            {/* Right Column: Board panel */}
+            <div className={`flex flex-col justify-between gap-6 ${
+              showBlueprint ? 'lg:col-span-5 bg-slate-950/30 p-4 rounded-2xl border border-slate-800/60' : 'py-2'
+            }`}>
+
               {/* Top row: ROM (Instructions) & Program Counter (PC) */}
               <div className="flex justify-between items-center gap-4 bg-cyber-bg/30 p-3 rounded-xl border border-cyber-border/30">
-                
+
                 {/* Program Counter */}
                 <div className="p-3 bg-cyber-bg/85 rounded-lg border border-cyber-purple border-dashed text-center min-w-[110px] font-mono shadow-md">
                   <span className="text-[9px] text-slate-500 uppercase tracking-widest block">Program Counter</span>
@@ -794,39 +1113,103 @@ export const Layer4_CPU: React.FC = () => {
                 {/* ROM View */}
                 <div className="flex-1 min-w-0">
                   <span className="text-[9px] text-slate-500 uppercase tracking-widest font-mono block mb-1">หน่วยความจำคำสั่ง (ROM Instructions)</span>
-                  <div className="flex flex-col gap-1 font-mono text-[11px]">
+                  <div className="flex flex-col gap-1 font-mono text-[11px] max-h-[185px] overflow-y-auto pr-1">
                     {cpuProgram.map((step) => {
                       const isExecuting = regs.PC % cpuProgram.length === step.address;
-                      
+
+                      if (programPreset === 'custom') {
+                        return (
+                          <div
+                            key={step.address}
+                            className={`flex items-center gap-1.5 p-1 rounded transition-all ${isExecuting
+                              ? 'bg-cyber-cyan/15 border border-cyber-cyan/40 scale-[1.01]'
+                              : 'border border-slate-800/80 hover:border-slate-700 text-slate-500'
+                              }`}
+                          >
+                            <span className="text-[9px] opacity-60 shrink-0">#{step.address}</span>
+                            <input
+                              type="text"
+                              value={customAsm[step.address] || ''}
+                              onChange={(e) => {
+                                const next = [...customAsm];
+                                next[step.address] = e.target.value;
+                                setCustomAsm(next);
+                                setRegs({ A: 0, D: 0, PC: 0 });
+                                setBusActive('idle');
+                                setBusData('');
+                              }}
+                              placeholder="@0"
+                              className="bg-slate-900/90 border border-slate-700 text-white rounded px-1.5 py-0.5 text-[10px] font-mono font-bold focus:outline-none focus:border-cyber-cyan w-20 text-center shrink-0"
+                            />
+                            <span className="truncate font-sans opacity-85 text-[10px] flex-grow">
+                              | {parseAsmText(customAsm[step.address] || '').desc}
+                            </span>
+                            <span className="text-[8px] font-mono text-cyber-purple font-semibold hidden lg:inline-block shrink-0">
+                              [{formatBinary16(asmToBinary16(step.asm))}]
+                            </span>
+                            <button
+                              onClick={() => {
+                                const next = [...customAsm];
+                                next.splice(step.address, 1);
+                                if (next.length === 0) next.push("@0");
+                                setCustomAsm(next);
+                                handleReset();
+                              }}
+                              className="text-red-500 hover:text-red-400 p-1 font-sans font-bold text-[10px] shrink-0 cursor-pointer"
+                              title="ลบคำสั่งบรรทัดนี้"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        );
+                      }
+
                       return (
                         <div
                           key={step.address}
-                          className={`flex items-center gap-2 p-1 px-2.5 rounded transition-all ${
-                            isExecuting 
-                              ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold border border-cyber-cyan/40 scale-[1.01]' 
-                              : 'text-slate-500'
-                          }`}
+                          className={`flex items-center gap-2 p-1 px-2.5 rounded transition-all flex-wrap sm:flex-nowrap ${isExecuting
+                            ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold border border-cyber-cyan/40 scale-[1.01]'
+                            : 'text-slate-500'
+                            }`}
                         >
                           <span className="text-[9px] opacity-60">#{step.address}</span>
                           <span className="w-12 truncate">{step.asm}</span>
-                          <span className="truncate font-sans opacity-85">| {step.desc}</span>
+                          <div className='w-full flex items-center justify-between'>
+                            <span className="truncate font-sans opacity-85">| {step.desc}</span>
+                            <span className="text-[9px] font-mono font-semibold hidden md:inline-block">
+                              {formatBinary16(asmToBinary16(step.asm))}
+                            </span>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
+                  {programPreset === 'custom' && (
+                    <button
+                      onClick={() => {
+                        const next = [...customAsm, "@0"];
+                        setCustomAsm(next);
+                        setRegs({ A: 0, D: 0, PC: 0 });
+                        setBusActive('idle');
+                        setBusData('');
+                      }}
+                      className="mt-2 flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg border border-dashed border-cyber-cyan/35 bg-cyber-cyan/5 text-cyber-cyan hover:bg-cyber-cyan/15 hover:border-cyber-cyan/50 hover:shadow-neon-cyan/5 transition-all font-sans text-[10.5px] font-bold cursor-pointer active:scale-98"
+                    >
+                      <span>➕ เพิ่มคำสั่งใหม่ (Add Instruction)</span>
+                    </button>
+                  )}
                 </div>
 
               </div>
 
               {/* Middle row: A Register, D Register & ALU */}
               <div className="flex flex-col md:flex-row justify-between items-stretch gap-4 my-2">
-                
+
                 {/* A Register */}
-                <div className={`flex-1 p-4 rounded-xl border text-center transition-all duration-300 font-mono ${
-                  busActive === '@5' || busActive === '@3' || busActive === '@0'
-                    ? 'bg-cyber-cyan/15 border-cyber-cyan shadow-neon-cyan/10 scale-105'
-                    : 'bg-cyber-bg/60 border-slate-800'
-                }`}>
+                <div className={`flex-1 p-4 rounded-xl border text-center transition-all duration-300 font-mono ${isAInst || (isCInst && destPart.includes('A'))
+                  ? 'bg-cyber-cyan/15 border-cyber-cyan shadow-neon-cyan/10 scale-105'
+                  : 'bg-cyber-bg/60 border-slate-800'
+                  }`}>
                   <span className="text-[9px] text-slate-500 uppercase tracking-widest block">A-Register (ที่อยู่/ค่าคงที่)</span>
                   <span className="text-2xl font-black text-white">{regs.A}</span>
                   <span className="text-[9px] text-slate-400 block mt-0.5">{to8BitBin(regs.A)}</span>
@@ -836,11 +1219,10 @@ export const Layer4_CPU: React.FC = () => {
                 </div>
 
                 {/* D Register */}
-                <div className={`flex-1 p-4 rounded-xl border text-center transition-all duration-300 font-mono ${
-                  busActive === 'D=A' || busActive === 'D=D+A'
-                    ? 'bg-cyber-pink/15 border-cyber-pink shadow-neon-pink/10 scale-105'
-                    : 'bg-cyber-bg/60 border-slate-800'
-                }`}>
+                <div className={`flex-1 p-4 rounded-xl border text-center transition-all duration-300 font-mono ${isCInst && destPart.includes('D')
+                  ? 'bg-cyber-pink/15 border-cyber-pink shadow-neon-pink/10 scale-105'
+                  : 'bg-cyber-bg/60 border-slate-800'
+                  }`}>
                   <span className="text-[9px] text-slate-500 uppercase tracking-widest block">D-Register (หน่วยเก็บบันทึก)</span>
                   <span className="text-2xl font-black text-white">{regs.D}</span>
                   <span className="text-[9px] text-slate-400 block mt-0.5">{to8BitBin(regs.D)}</span>
@@ -855,10 +1237,10 @@ export const Layer4_CPU: React.FC = () => {
                     <span className="text-[9px] text-slate-500 uppercase tracking-widest block">หน่วย ALU ในซีพียู</span>
                     <span className="text-xs font-bold text-slate-400 block mt-1">Arithmetic unit</span>
                   </div>
-                  
+
                   <div className="my-2.5 p-1 bg-cyber-bg rounded text-xs text-white">
-                    {busActive === 'D=D+A' ? (
-                      <span className="text-cyber-green animate-pulse font-bold">Summing: {regs.D - regs.A} + {regs.A} = {regs.D}</span>
+                    {isCInst ? (
+                      <span className="text-cyber-green animate-pulse font-bold">กำลังคำนวณ: {compPart}</span>
                     ) : (
                       <span className="text-slate-500">Standby (ALU)</span>
                     )}
@@ -883,31 +1265,29 @@ export const Layer4_CPU: React.FC = () => {
               </div>
 
             </div>
-          )}
+
+          </div>
 
         </div>
 
         {/* Console Log display list */}
-        <div className={`flex flex-col gap-4 transition-all duration-500 ${
-          showBlueprint ? 'lg:col-span-12 mt-2' : 'lg:col-span-4'
-        }`}>
-          <div className={`glass-panel p-4 rounded-2xl border border-cyber-border flex flex-col flex-1 h-full ${
-            showBlueprint ? 'min-h-[200px]' : 'min-h-[300px]'
+        <div className={`flex flex-col gap-4 transition-all duration-500 ${showBlueprint ? 'lg:col-span-12 mt-2' : 'lg:col-span-4'
           }`}>
-            
+          <div className={`glass-panel p-4 rounded-2xl border border-cyber-border flex flex-col ${showBlueprint ? 'h-[240px] max-h-[240px]' : 'h-[460px] max-h-[460px]'
+            }`}>
+
             <h4 className="text-xs font-mono uppercase text-slate-400 tracking-widest mb-3 flex items-center gap-2">
               <Terminal className="w-4 h-4 text-cyber-cyan" />
               <span>ประวัติการทำงาน (Hardware Operations Log)</span>
             </h4>
-            
+
             {/* The log print screen */}
-            <div className={`flex-1 p-3 bg-cyber-bg/90 rounded-xl border border-cyber-border/40 font-mono text-[10px] md:text-xs overflow-y-auto whitespace-pre-wrap leading-relaxed text-slate-300 select-text ${
-              showBlueprint ? 'h-32' : 'h-64'
-            }`}>
+            <div className={`flex-1 p-3 bg-cyber-bg/90 rounded-xl border border-cyber-border/40 font-mono text-[10px] md:text-xs overflow-y-auto whitespace-pre-wrap leading-relaxed text-slate-300 select-text ${showBlueprint ? 'h-[140px] max-h-[140px]' : 'h-[360px] max-h-[360px]'
+              }`}>
               <div className="space-y-2">
                 {consoleLogs.map((log, index) => (
                   <div key={index} className={index === 0 ? "text-cyber-cyan font-bold border-l-2 border-cyber-cyan pl-1.5" : "opacity-60 pl-2"}>
-                     {log}
+                    {log}
                   </div>
                 ))}
               </div>
@@ -924,7 +1304,7 @@ export const Layer4_CPU: React.FC = () => {
         metaphor={
           <div className="space-y-2 font-sans">
             <p>
-              ถ้าเราคิดว่า **ALU** เป็น **"นักคณิตศาสตร์บ้าพลัง"** (ทำหน้าที่แต่คำนวณ) และ **RAM** เป็น **"ตู้เก็บจดหมายอเนกประสงค์"** 
+              ถ้าเราคิดว่า **ALU** เป็น **"นักคณิตศาสตร์บ้าพลัง"** (ทำหน้าที่แต่คำนวณ) และ **RAM** เป็น **"ตู้เก็บจดหมายอเนกประสงค์"**
             </p>
             <p>
               **CPU** ก็เปรียบเสมือน **"ผู้จัดการกองละคร"** ที่มือหนึ่งถือสมุดคำสั่งบทละคร (ROM), ปากคอยตะโกนสั่งตู้ความจำ (A และ D) ว่าให้หยิบเอกสารเลขอะไร และตามองดูจังหวะกลอง (PC - Program Counter) ว่าให้แสดงฉากไหนถัดไป
