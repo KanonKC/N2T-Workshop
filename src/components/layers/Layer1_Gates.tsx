@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { InfoCard } from '../InfoCard';
 import { TipCard } from '../TipCard';
 import { CheckCircle2 } from 'lucide-react';
+
 import { NandTransistorSandbox } from './layer1_components/NandTransistorSandbox';
 
 interface GateConfig {
@@ -174,7 +175,7 @@ export const Layer1_Gates: React.FC = () => {
     setInputVals(prev => {
       const newVal = prev[inputName] === 0 ? 1 : 0;
       const nextInputs = { ...prev, [inputName]: newVal };
-      
+
       const currentInputsArray = currentGate.inputs.map(i => nextInputs[i]);
       const currentOutput = currentGate.compute(currentInputsArray);
 
@@ -263,7 +264,7 @@ export const Layer1_Gates: React.FC = () => {
   const renderBlueprintSVG = () => {
     const bpA = inputVals.A;
     const bpB = inputVals.B;
-    
+
     if (selectedGate === 'AND') {
       const pmosA_ON = bpA === 0;
       const pmosB_ON = bpB === 0;
@@ -282,13 +283,13 @@ export const Layer1_Gates: React.FC = () => {
           <svg className="w-full min-w-[580px] max-w-[660px] h-[300px]" viewBox="0 0 700 340">
             <line x1="80" y1="20" x2="620" y2="20" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="80" y="15" fill="#f59e0b" className="text-[10px] font-mono font-bold">VDD (+5V)</text>
-            
+
             <line x1="80" y1="320" x2="620" y2="320" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="80" y="335" fill="#3b82f6" className="text-[10px] font-mono font-bold">GND (0V)</text>
-            
+
             <rect x="90" y="35" width="280" height="265" fill="none" stroke="#1e293b" strokeWidth="1" strokeDasharray="3 3" rx="8" />
             <text x="100" y="50" fill="#64748b" className="text-[10px] font-mono font-bold">PART 1: CMOS NAND GATE</text>
-            
+
             {/* Input A Stack Node */}
             <g className="cursor-pointer" onClick={() => handleToggleInput('A')}>
               <circle cx="80" cy="90" r="12" fill="#0b0f19" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={bpA === 1 ? { filter: 'url(#neon-glow-phys)' } : undefined} />
@@ -319,13 +320,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="160" y1="90" x2="160" y2="120" stroke={pmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <circle cx="160" cy="74" r="3" fill="#020617" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="1.5" />
               <line x1="145" y1="68" x2="175" y2="68" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="160" 
-                y1="77" 
-                x2={pmosA_ON ? "160" : "175"} 
-                y2={pmosA_ON ? "90" : "84"} 
-                stroke={pmosA_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="160"
+                y1="77"
+                x2={pmosA_ON ? "160" : "175"}
+                y2={pmosA_ON ? "90" : "84"}
+                stroke={pmosA_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -338,13 +339,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="280" y1="90" x2="280" y2="120" stroke={pmosB_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <circle cx="280" cy="74" r="3" fill="#020617" stroke={bpB === 0 ? "#06b6d4" : "#475569"} strokeWidth="1.5" />
               <line x1="265" y1="68" x2="295" y2="68" stroke={bpB === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="280" 
-                y1="77" 
-                x2={pmosB_ON ? "280" : "295"} 
-                y2={pmosB_ON ? "90" : "84"} 
-                stroke={pmosB_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="280"
+                y1="77"
+                x2={pmosB_ON ? "280" : "295"}
+                y2={pmosB_ON ? "90" : "84"}
+                stroke={pmosB_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -359,13 +360,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="220" y1="175" x2="220" y2="195" stroke={nmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="220" y1="195" x2="220" y2="225" stroke={nmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="205" y1="179" x2="235" y2="179" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="220" 
-                y1="179" 
-                x2={nmosA_ON ? "220" : "235"} 
-                y2={nmosA_ON ? "195" : "190"} 
-                stroke={nmosA_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="220"
+                y1="179"
+                x2={nmosA_ON ? "220" : "235"}
+                y2={nmosA_ON ? "195" : "190"}
+                stroke={nmosA_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -378,13 +379,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="200" y1="265" x2="200" y2="295" stroke={nmosB_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="205" y1="249" x2="235" y2="249" stroke={bpB === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="220" y1="295" x2="220" y2="320" stroke="#3b82f6" strokeWidth="2.5" />
-              <line 
-                x1="220" 
-                y1="249" 
-                x2={nmosB_ON ? "220" : "235"} 
-                y2={nmosB_ON ? "265" : "260"} 
-                stroke={nmosB_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="220"
+                y1="249"
+                x2={nmosB_ON ? "220" : "235"}
+                y2={nmosB_ON ? "265" : "260"}
+                stroke={nmosB_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -406,13 +407,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="515" y1="68" x2="545" y2="68" stroke={nandOutVal === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="420" y1="155" x2="480" y2="155" stroke={nandOutVal === 1 ? "#f59e0b" : "#3b82f6"} strokeWidth="2.5" />
               <path d="M 480,155 L 480,68 L 515,68" fill="none" stroke={nandOutVal === 1 ? "#f59e0b" : "#3b82f6"} strokeWidth="2.5" />
-              <line 
-                x1="530" 
-                y1="77" 
-                x2={invPmos_ON ? "530" : "545"} 
-                y2={invPmos_ON ? "90" : "84"} 
-                stroke={invPmos_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="530"
+                y1="77"
+                x2={invPmos_ON ? "530" : "545"}
+                y2={invPmos_ON ? "90" : "84"}
+                stroke={invPmos_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -426,20 +427,20 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="515" y1="229" x2="545" y2="229" stroke={nandOutVal === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <path d="M 480,155 L 480,229 L 515,229" fill="none" stroke={nandOutVal === 1 ? "#f59e0b" : "#3b82f6"} strokeWidth="2.5" />
               <line x1="530" y1="295" x2="530" y2="320" stroke="#3b82f6" strokeWidth="2.5" />
-              <line 
-                x1="530" 
-                y1="229" 
-                x2={invNmos_ON ? "530" : "545"} 
-                y2={invNmos_ON ? "250" : "244"} 
-                stroke={invNmos_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="530"
+                y1="229"
+                x2={invNmos_ON ? "530" : "545"}
+                y2={invNmos_ON ? "250" : "244"}
+                stroke={invNmos_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
 
             <line x1="530" y1="130" x2="530" y2="190" stroke={finalAndOut === 1 ? "#f59e0b" : "#3b82f6"} strokeWidth="3" />
             <circle cx="530" cy="160" r="4.5" fill={finalAndOut === 1 ? "#f59e0b" : "#3b82f6"} />
-            
+
             <line x1="530" y1="160" x2="650" y2="160" stroke={finalAndOut === 1 ? "#ec4899" : "#1e293b"} strokeWidth="3.5" />
             <circle cx="650" cy="160" r="5" fill={finalAndOut === 1 ? "#ec4899" : "#020617"} stroke="#ec4899" strokeWidth="2" />
             <text x="580" y="150" fill={finalAndOut === 1 ? "#ec4899" : "#94a3b8"} className="text-[10px] font-mono font-black">AND_OUT = {finalAndOut}</text>
@@ -463,12 +464,12 @@ export const Layer1_Gates: React.FC = () => {
           <svg className="w-full max-w-[420px] h-[300px]" viewBox="0 0 420 340">
             <line x1="60" y1="20" x2="360" y2="20" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="60" y="15" fill="#f59e0b" className="text-[10px] font-mono font-bold">VDD (+5V)</text>
-            
+
             <line x1="60" y1="320" x2="360" y2="320" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="60" y="335" fill="#3b82f6" className="text-[10px] font-mono font-bold">GND (0V)</text>
-            
+
             <rect x="70" y="35" width="280" height="265" fill="none" stroke="#1e293b" strokeWidth="1" strokeDasharray="3 3" rx="8" />
-            
+
             {/* Input A Stack Node */}
             <g className="cursor-pointer" onClick={() => handleToggleInput('A')}>
               <circle cx="60" cy="90" r="12" fill="#0b0f19" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={bpA === 1 ? { filter: 'url(#neon-glow-phys)' } : undefined} />
@@ -499,13 +500,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="140" y1="90" x2="140" y2="120" stroke={pmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <circle cx="140" cy="74" r="3" fill="#0f172a" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="1.5" />
               <line x1="125" y1="68" x2="155" y2="68" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="140" 
-                y1="77" 
-                x2={pmosA_ON ? "140" : "155"} 
-                y2={pmosA_ON ? "90" : "84"} 
-                stroke={pmosA_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="140"
+                y1="77"
+                x2={pmosA_ON ? "140" : "155"}
+                y2={pmosA_ON ? "90" : "84"}
+                stroke={pmosA_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -518,13 +519,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="260" y1="90" x2="260" y2="120" stroke={pmosB_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <circle cx="260" cy="74" r="3" fill="#0f172a" stroke={bpB === 0 ? "#06b6d4" : "#475569"} strokeWidth="1.5" />
               <line x1="245" y1="68" x2="275" y2="68" stroke={bpB === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="260" 
-                y1="77" 
-                x2={pmosB_ON ? "260" : "275"} 
-                y2={pmosB_ON ? "90" : "84"} 
-                stroke={pmosB_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="260"
+                y1="77"
+                x2={pmosB_ON ? "260" : "275"}
+                y2={pmosB_ON ? "90" : "84"}
+                stroke={pmosB_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -539,13 +540,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="200" y1="175" x2="200" y2="195" stroke={nmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="200" y1="195" x2="200" y2="225" stroke={nmosA_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="185" y1="179" x2="215" y2="179" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              <line 
-                x1="200" 
-                y1="179" 
-                x2={nmosA_ON ? "200" : "215"} 
-                y2={nmosA_ON ? "195" : "190"} 
-                stroke={nmosA_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="200"
+                y1="179"
+                x2={nmosA_ON ? "200" : "215"}
+                y2={nmosA_ON ? "195" : "190"}
+                stroke={nmosA_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -558,13 +559,13 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="200" y1="265" x2="200" y2="295" stroke={nmosB_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="185" y1="249" x2="215" y2="249" stroke={bpB === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="200" y1="295" x2="200" y2="320" stroke="#3b82f6" strokeWidth="2.5" />
-              <line 
-                x1="200" 
-                y1="249" 
-                x2={nmosB_ON ? "200" : "215"} 
-                y2={nmosB_ON ? "265" : "260"} 
-                stroke={nmosB_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="200"
+                y1="249"
+                x2={nmosB_ON ? "200" : "215"}
+                y2={nmosB_ON ? "265" : "260"}
+                stroke={nmosB_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -591,12 +592,12 @@ export const Layer1_Gates: React.FC = () => {
           <svg className="w-full max-w-[340px] h-[300px]" viewBox="0 0 340 340">
             <line x1="40" y1="20" x2="300" y2="20" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="40" y="15" fill="#f59e0b" className="text-[10px] font-mono font-bold">VDD (+5V)</text>
-            
+
             <line x1="40" y1="320" x2="300" y2="320" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
             <text x="40" y="335" fill="#3b82f6" className="text-[10px] font-mono font-bold">GND (0V)</text>
-            
+
             <rect x="50" y="35" width="240" height="265" fill="none" stroke="#1e293b" strokeWidth="1" strokeDasharray="3 3" rx="8" />
-            
+
             <g className="cursor-pointer" onClick={() => handleToggleInput('A')}>
               <text x="70" y="105" fill="#94a3b8" className="text-[9px] font-mono">Q5 (PMOS)</text>
               <line x1="170" y1="20" x2="170" y2="70" stroke={pmos_ON ? "#f59e0b" : "#1e293b"} strokeWidth="2" />
@@ -605,23 +606,23 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="170" y1="90" x2="170" y2="130" stroke={pmos_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <circle cx="170" cy="74" r="3" fill="#0f172a" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="1.5" />
               <line x1="155" y1="68" x2="185" y2="68" stroke={bpA === 0 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              
+
               {/* Circular Input Node Badge */}
               <circle cx="60" cy="155" r="12" fill="#0b0f19" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="1.5" style={bpA === 1 ? { filter: 'url(#neon-glow-phys)' } : undefined} />
               <text x="60" y="159" textAnchor="middle" fill={bpA === 1 ? "#06b6d4" : "#94a3b8"} className="text-[11px] font-mono font-black">{bpA}</text>
               <text x="60" y="177" textAnchor="middle" fill="#64748b" className="text-[8px] font-mono font-bold">IN A</text>
-              
+
               {/* Wire leading into NOT CMOS gate */}
               <line x1="72" y1="155" x2="110" y2="155" stroke={bpA === 1 ? "#ec4899" : "#1e293b"} strokeWidth="2.5" />
               <path d="M 110,155 L 110,68 L 155,68" fill="none" stroke={bpA === 1 ? "#ec4899" : "#1e293b"} strokeWidth="2" />
 
-              <line 
-                x1="170" 
-                y1="77" 
-                x2={pmos_ON ? "170" : "185"} 
-                y2={pmos_ON ? "90" : "84"} 
-                stroke={pmos_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="170"
+                y1="77"
+                x2={pmos_ON ? "170" : "185"}
+                y2={pmos_ON ? "90" : "84"}
+                stroke={pmos_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
@@ -633,23 +634,23 @@ export const Layer1_Gates: React.FC = () => {
               <line x1="170" y1="230" x2="170" y2="250" stroke={nmos_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="170" y1="250" x2="170" y2="295" stroke={nmos_ON ? "#06b6d4" : "#475569"} strokeWidth="2" />
               <line x1="155" y1="229" x2="185" y2="229" stroke={bpA === 1 ? "#06b6d4" : "#475569"} strokeWidth="2" />
-              
+
               <path d="M 110,155 L 110,229 L 155,229" fill="none" stroke={bpA === 1 ? "#ec4899" : "#1e293b"} strokeWidth="2" />
               <line x1="170" y1="295" x2="170" y2="320" stroke="#3b82f6" strokeWidth="2.5" />
-              <line 
-                x1="170" 
-                y1="229" 
-                x2={nmos_ON ? "170" : "185"} 
-                y2={nmos_ON ? "250" : "244"} 
-                stroke={nmos_ON ? "#06b6d4" : "#ef4444"} 
-                strokeWidth="2.5" 
+              <line
+                x1="170"
+                y1="229"
+                x2={nmos_ON ? "170" : "185"}
+                y2={nmos_ON ? "250" : "244"}
+                stroke={nmos_ON ? "#06b6d4" : "#ef4444"}
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
             </g>
 
             <line x1="170" y1="130" x2="170" y2="190" stroke={finalNotOut === 1 ? "#f59e0b" : "#3b82f6"} strokeWidth="3" />
             <circle cx="170" cy="160" r="4.5" fill={finalNotOut === 1 ? "#f59e0b" : "#3b82f6"} />
-            
+
             <line x1="170" y1="160" x2="290" y2="160" stroke={finalNotOut === 1 ? "#ec4899" : "#1e293b"} strokeWidth="3.5" />
             <circle cx="290" cy="160" r="5" fill={finalNotOut === 1 ? "#ec4899" : "#020617"} stroke="#ec4899" strokeWidth="2" />
             <text x="200" y="150" fill={finalNotOut === 1 ? "#ec4899" : "#94a3b8"} className="text-[10px] font-mono font-black">NOT_OUT = {finalNotOut}</text>
@@ -660,6 +661,8 @@ export const Layer1_Gates: React.FC = () => {
 
     return null;
   };
+
+
 
   // --- COMBINATIONAL LOGIC CIRCUITS CALCULATIONS & HELPERS ---
   const muxA = muxInputs.A;
@@ -819,10 +822,10 @@ export const Layer1_Gates: React.FC = () => {
           {/* Wires */}
           {/* A -> AND1 input 1 */}
           {drawBlueprintWire("M 80 50 L 252 50", muxA === 1)}
-          
+
           {/* Sel -> NOT input */}
           {drawBlueprintWire("M 80 140 L 132 140", muxSel === 1)}
-          
+
           {/* Sel -> branch to AND2 input 1 */}
           {drawBlueprintWire("M 100 140 L 100 190 L 252 190", muxSel === 1)}
 
@@ -1127,98 +1130,113 @@ export const Layer1_Gates: React.FC = () => {
               const isCurrentRow = muxInputs.A === row.a && muxInputs.B === row.b && muxInputs.Sel === row.sel;
               return (
                 <div
-         {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
-      <NandTransistorSandbox />r-slate-800 w-full">
-                  <button
-                    onClick={() => setNandPhysA(0)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysA === 0 ? 'bg-cyber-blue text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
+                  key={idx}
+                  className={`grid grid-cols-4 p-2 text-center transition-all ${isCurrentRow
+                    ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative'
+                    : 'text-slate-400'
                     }`}
-                  >
-                    0V (GND)
-                  </button>
-                  <button
-                    onClick={() => setNandPhysA(1)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysA === 1 ? 'bg-cyber-pink text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    5V (VDD)
-                  </button>
-                </div>
-              </div>
-
-              {/* Switch B */}
-              <div className="flex flex-col gap-3 bg-slate-950/40 p-3 rounded-lg border border-slate-800/60">
-                <div>
-                  <strong className="text-xs text-slate-300 block font-sans">แรงดันไฟฟ้าขาเข้า B (Input B)</strong>
-                  <span className="text-[10px] text-slate-500 font-sans block mt-0.5">สถานะดิจิทัล: {nandPhysB === 1 ? "1 (HIGH)" : "0 (LOW)"}</span>
-                </div>
-                <div className="flex rounded-lg overflow-hidden border border-slate-800 w-full">
-                  <button
-                    onClick={() => setNandPhysB(0)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysB === 0 ? 'bg-cyber-blue text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    0V (GND)
-                  </button>
-                  <button
-                    onClick={() => setNandPhysB(1)}
-                    className={`flex-1 py-1.5 cursor-pointer font-mono font-bold text-xs transition-all text-center ${
-                      nandPhysB === 1 ? 'bg-cyber-pink text-white font-extrabold shadow-md' : 'bg-transparent text-slate-500'
-                    }`}
-                  >
-                    5V (VDD)
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Current State Explanation box */}
-            {/* {(() => {
-              const activeA = nandPhysA === 1;
-              const activeB = nandPhysB === 1;
-              const isOut5 = (!activeA || !activeB);
-              
-              return (
-                <div className="flex-grow p-4 bg-slate-950/50 rounded-xl border border-slate-800/80 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase block mb-1.5">สถานะของกระแสไฟฟ้าขาออก (Electric Output Analysis)</span>
-                    <div className="text-xs text-slate-300 font-sans leading-relaxed">
-                      {isOut5 ? (
-                        <p>
-                          ⚡ เนื่องจากป้อนไฟต่ำ <strong className="text-cyber-cyan font-bold font-mono">0V</strong> เข้าฝั่ง 
-                          {(!activeA && !activeB) ? " A และ B " : (!activeA ? " A " : " B ")} 
-                          ส่งผลให้สวิตช์ทรานซิสเตอร์ชนิด <strong className="text-red-400 font-semibold font-mono">PMOS</strong> ด้านบน
-                          {(!activeA && !activeB) ? " ทั้ง Q1 และ Q2 " : (!activeA ? " Q1 " : " Q2 ")} 
-                          สับสวิตช์เชื่อมกระแสไฟฟ้าจากราง VDD กระแสไฟจึงไหลส่องสว่างนำศักย์ไฟฟ้า **5V** ตรงเข้าขั้วเอาต์พุตได้สำเร็จ!
-                        </p>
-                      ) : (
-                        <p>
-                          🕳️ เนื่องจากป้อนไฟสูง <strong className="text-cyber-pink font-bold font-mono">5V</strong> เข้าฝั่ง A และ B ทั้งคู่ 
-                          ทรานซิสเตอร์ชนิด **PMOS ด้านบนตัดการเชื่อมต่อทั้งหมด** ในขณะที่สวิตช์ชนิด 
-                          <strong className="text-cyber-cyan font-semibold font-mono">NMOS ทั้งคู่ (Q3 และ Q4) สับสวิตช์เป็น ON แบบอนุกรม</strong> 
-                          เชื่อมสายกระแสจาก Output ให้ไหลถ่ายโอนพุ่งลงราง Ground ผลลัพธ์ที่ขั้วจึงได้แรงดันไฟต่ำ **0V** เสมอ!
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <span className="text-[10px] text-slate-500 font-sans mt-3 border-t border-slate-900 pt-2 block">
-                    📌 **เคล็ดลับผู้เริ่มเรียน:** นี่คือเหตุผลที่ **NAND Gate** ได้คำตอบเป็น 1 (5V) เกือบทุกกรณี และจะดับเป็น 0 (0V) เฉพาะเมื่อป้อนบิตกระแสไฟฟ้า 1 (5V) เข้ามาพร้อมกันเท่านั้น!
-                  </span>
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.sel}</span>
+                  <span>{row.out}</span>
                 </div>
               );
-            })()} */}
-
+            })}
           </div>
+        );
+      case 'HALF_ADDER':
+        const haRows = [
+          { a: 0, b: 0, sum: 0, carry: 0 },
+          { a: 0, b: 1, sum: 1, carry: 0 },
+          { a: 1, b: 0, sum: 1, carry: 0 },
+          { a: 1, b: 1, sum: 0, carry: 1 },
+        ];
+        return (
+          <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
+            <div className="grid grid-cols-4 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
+              <span>A</span>
+              <span>B</span>
+              <span className="text-cyber-cyan">SUM</span>
+              <span className="text-cyber-pink">CARRY</span>
+            </div>
+            {haRows.map((row, idx) => {
+              const isCurrentRow = halfAdderInputs.A === row.a && halfAdderInputs.B === row.b;
+              return (
+                <div
+                  key={idx}
+                  className={`grid grid-cols-4 p-2 text-center transition-all ${isCurrentRow
+                    ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative'
+                    : 'text-slate-400'
+                    }`}
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.sum}</span>
+                  <span>{row.carry}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      case 'FULL_ADDER':
+        const faRows = [
+          { a: 0, b: 0, cin: 0, sum: 0, carry: 0 },
+          { a: 0, b: 0, cin: 1, sum: 1, carry: 0 },
+          { a: 0, b: 1, cin: 0, sum: 1, carry: 0 },
+          { a: 0, b: 1, cin: 1, sum: 0, carry: 1 },
+          { a: 1, b: 0, cin: 0, sum: 1, carry: 0 },
+          { a: 1, b: 0, cin: 1, sum: 0, carry: 1 },
+          { a: 1, b: 1, cin: 0, sum: 0, carry: 1 },
+          { a: 1, b: 1, cin: 1, sum: 1, carry: 1 },
+        ];
+        return (
+          <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
+            <div className="grid grid-cols-5 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
+              <span>A</span>
+              <span>B</span>
+              <span>Cin</span>
+              <span className="text-cyber-cyan">SUM</span>
+              <span className="text-cyber-pink">CARRY</span>
+            </div>
+            {faRows.map((row, idx) => {
+              const isCurrentRow = fullAdderInputs.A === row.a && fullAdderInputs.B === row.b && fullAdderInputs.Cin === row.cin;
+              return (
+                <div
+                  key={idx}
+                  className={`grid grid-cols-5 p-2 text-center transition-all ${isCurrentRow
+                    ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative'
+                    : 'text-slate-400'
+                    }`}
+                >
+                  {isCurrentRow && (
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
+                  )}
+                  <span>{row.a}</span>
+                  <span>{row.b}</span>
+                  <span>{row.cin}</span>
+                  <span>{row.sum}</span>
+                  <span>{row.carry}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+    }
+  };
 
-        </div>
+  return (
+    <div className="flex flex-col gap-6">
 
-      </div>
-      
+      {/* 🔬 NEW SECTION: NAND Transistor Physics Sandbox */}
+      <NandTransistorSandbox />
+
       {/* Top selection tabs for gates */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 bg-cyber-slate/20 p-3 rounded-2xl border border-cyber-border/40">
         {Object.keys(gates).map(gateName => {
@@ -1227,22 +1245,19 @@ export const Layer1_Gates: React.FC = () => {
             <button
               key={gateName}
               onClick={() => handleGateSelect(gateName)}
-              className={`flex flex-col items-center justify-center p-3.5 rounded-xl border transition-all duration-300 cursor-pointer ${
-                isSelected
-                  ? "bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/10 animate-pulse-subtle"
-                  : "bg-cyber-slate/10 border-cyber-border/40 text-slate-400 hover:text-slate-200 hover:bg-cyber-slate/30"
-              }`}
+              className={`flex flex-col items-center justify-center p-3.5 rounded-xl border transition-all duration-300 cursor-pointer ${isSelected
+                ? "bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/10 animate-pulse-subtle"
+                : "bg-cyber-slate/10 border-cyber-border/40 text-slate-400 hover:text-slate-200 hover:bg-cyber-slate/30"
+                }`}
             >
-              <div className={`mb-2 transition-all duration-300 ${
-                isSelected
-                  ? 'scale-110 filter drop-shadow-[0_0_6px_rgba(6,182,212,0.6)] text-cyber-cyan'
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}>
+              <div className={`mb-2 transition-all duration-300 ${isSelected
+                ? 'scale-110 filter drop-shadow-[0_0_6px_rgba(6,182,212,0.6)] text-cyber-cyan'
+                : 'text-slate-500 hover:text-slate-300'
+                }`}>
                 {renderGateSymbol(gateName, "w-14 h-8")}
               </div>
-              <span className={`text-xs md:text-sm font-black font-mono tracking-wider transition-colors duration-300 ${
-                isSelected ? 'text-white' : 'text-slate-400'
-              }`}>
+              <span className={`text-xs md:text-sm font-black font-mono tracking-wider transition-colors duration-300 ${isSelected ? 'text-white' : 'text-slate-400'
+                }`}>
                 {gateName}
               </span>
             </button>
@@ -1252,13 +1267,13 @@ export const Layer1_Gates: React.FC = () => {
 
       {/* Grid: Simulator Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
+
         {/* Visual Circuit Simulator Box */}
         <div className="lg:col-span-8 glass-panel p-6 rounded-2xl border border-cyber-border/60 flex flex-col items-center justify-center relative min-h-[360px] overflow-hidden">
-          
+
           {/* Glowing backgound orbs */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-cyber-cyan/5 blur-3xl -z-10" />
-          
+
           <h3 className="absolute top-4 left-4 text-xs font-mono uppercase text-slate-500 tracking-wider">
             วงจรไฟฟ้าเสมือนจริง (Interactive Circuit Board)
           </h3>
@@ -1274,7 +1289,7 @@ export const Layer1_Gates: React.FC = () => {
 
           {/* Interactive Circuit Schematic Graph */}
           <div className={`w-full flex items-center justify-between gap-4 mt-8 mb-6 py-6 transition-all duration-500 ${showBlueprint ? 'max-w-4xl overflow-x-auto overflow-y-hidden pb-4' : 'max-w-lg'}`}>
-            
+
             {/* Input Node Column */}
             <div className="flex flex-col gap-8 shrink-0">
               {currentGate.inputs.map(input => (
@@ -1283,14 +1298,13 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-[10px] text-slate-500 font-mono">INPUT</span>
                     <span className="text-sm font-extrabold text-white font-mono">{input}</span>
                   </div>
-                  
+
                   <button
                     onClick={() => handleToggleInput(input)}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-mono font-black text-lg border transition-all duration-300 cursor-pointer ${
-                      inputVals[input] === 1
-                        ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/20 scale-105'
-                        : 'bg-cyber-slate/40 border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300'
-                    }`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center font-mono font-black text-lg border transition-all duration-300 cursor-pointer ${inputVals[input] === 1
+                      ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/20 scale-105'
+                      : 'bg-cyber-slate/40 border-slate-700 text-slate-500 hover:border-slate-500 hover:text-slate-300'
+                      }`}
                   >
                     {inputVals[input]}
                   </button>
@@ -1323,20 +1337,18 @@ export const Layer1_Gates: React.FC = () => {
               {showBlueprint ? (
                 renderBlueprintSVG()
               ) : (
-                <div className={`p-8 bg-cyber-bg/95 rounded-2xl border flex flex-col items-center justify-center min-w-[170px] relative transition-all duration-300 ${
-                  gateOutput === 1 
-                    ? 'border-cyber-cyan shadow-neon-cyan/15 bg-cyber-cyan/5 scale-105' 
-                    : 'border-slate-800'
-                }`}>
-                  
-                  <div className={`absolute -top-1.5 right-4 w-3 h-3 rounded-full ${
-                    gateOutput === 1 ? 'bg-cyber-cyan animate-ping' : 'bg-slate-800'
-                  }`} />
+                <div className={`p-8 bg-cyber-bg/95 rounded-2xl border flex flex-col items-center justify-center min-w-[170px] relative transition-all duration-300 ${gateOutput === 1
+                  ? 'border-cyber-cyan shadow-neon-cyan/15 bg-cyber-cyan/5 scale-105'
+                  : 'border-slate-800'
+                  }`}>
+
+                  <div className={`absolute -top-1.5 right-4 w-3 h-3 rounded-full ${gateOutput === 1 ? 'bg-cyber-cyan animate-ping' : 'bg-slate-800'
+                    }`} />
 
                   <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase mb-1">
                     {selectedGate} Gate Body
                   </span>
-                  
+
                   <div className={`mb-3 ${gateOutput === 1 ? 'text-cyber-cyan' : 'text-slate-500'}`}>
                     {renderGateSymbol(selectedGate, "w-20 h-12")}
                   </div>
@@ -1358,11 +1370,10 @@ export const Layer1_Gates: React.FC = () => {
             {/* Output Node Column */}
             <div className="flex flex-col items-center gap-1 select-none shrink-0">
               <span className="text-[9px] text-slate-500 font-mono">OUTPUT</span>
-              <div className={`w-16 h-16 rounded-2xl border flex flex-col justify-center items-center font-mono font-black text-xl transition-all duration-300 ${
-                gateOutput === 1 
-                  ? 'bg-cyber-pink/10 border-cyber-pink text-cyber-pink shadow-neon-pink/15 scale-110' 
-                  : 'bg-cyber-slate/40 border-slate-800 text-slate-600'
-              }`}>
+              <div className={`w-16 h-16 rounded-2xl border flex flex-col justify-center items-center font-mono font-black text-xl transition-all duration-300 ${gateOutput === 1
+                ? 'bg-cyber-pink/10 border-cyber-pink text-cyber-pink shadow-neon-pink/15 scale-110'
+                : 'bg-cyber-slate/40 border-slate-800 text-slate-600'
+                }`}>
                 <span>{gateOutput}</span>
                 <span className="text-[8px] opacity-80 mt-0.5">{gateOutput === 1 ? "HIGH" : "LOW"}</span>
               </div>
@@ -1402,7 +1413,7 @@ export const Layer1_Gates: React.FC = () => {
 
         {/* Sidebar parameters & truth tables */}
         <div className="lg:col-span-4 flex flex-col gap-6 w-full">
-          
+
           {/* Detailed explanations for selected Gate */}
           <div className="glass-panel p-5 rounded-2xl border border-cyber-border flex flex-col">
             <span className="text-[10px] text-cyber-cyan font-mono tracking-widest uppercase block mb-1">
@@ -1414,12 +1425,12 @@ export const Layer1_Gates: React.FC = () => {
             <p className="text-xs text-slate-400 leading-relaxed font-sans mb-4">
               {currentGate.desc}
             </p>
-            
+
             <div className="border-t border-slate-800/80 pt-4 flex flex-col">
               <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase mb-2">
                 ตารางความจริง (Truth Table)
               </span>
-              
+
               <div className="bg-slate-950/60 rounded-xl border border-slate-900 overflow-hidden font-mono text-xs">
                 <div className="grid grid-cols-3 bg-cyber-slate/30 p-2 text-slate-500 text-center font-bold border-b border-slate-900">
                   {currentGate.inputs.map(i => (
@@ -1427,17 +1438,16 @@ export const Layer1_Gates: React.FC = () => {
                   ))}
                   <span className="text-cyber-pink">OUT</span>
                 </div>
-                
+
                 {currentGate.truthTable.map((row, idx) => {
                   const isCurrentRow = activeInputValues.every((val, i) => val === row.inputs[i]);
                   return (
                     <motion.div
                       key={idx}
-                      className={`grid grid-cols-3 p-2 text-center transition-all ${
-                        isCurrentRow 
-                          ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative' 
-                          : 'text-slate-400'
-                      }`}
+                      className={`grid grid-cols-3 p-2 text-center transition-all ${isCurrentRow
+                        ? 'bg-cyber-cyan/15 text-cyber-cyan font-bold scale-[1.02] relative'
+                        : 'text-slate-400'
+                        }`}
                     >
                       {isCurrentRow && (
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyber-cyan" />
@@ -1467,119 +1477,121 @@ export const Layer1_Gates: React.FC = () => {
       </div>
 
       {/* Visual Dictionary Section */}
-      <div className="glass-panel p-6 rounded-2xl border border-cyber-border/50 flex flex-col gap-4 mt-2">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-cyber-border/30 pb-3">
-          <div>
-            <h3 className="text-lg font-black text-white tracking-wide font-sans flex items-center gap-2">
-              <span>🔬 เจาะลึกรูปทรงของสัญลักษณ์เกต (IEEE Logic Gate Symbols Visual Guide)</span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-1 font-sans">
-              เคล็ดลับการจำสัญลักษณ์เกตแต่ละตัว เพื่อให้น้องๆ นำไปใช้สอบและออกแบบวงจรจริงได้อย่างมั่นใจ!
-            </p>
-          </div>
-          <span className="text-[10px] font-mono bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30 px-2.5 py-1 rounded-full uppercase tracking-wider self-start md:self-center">
-            Standard IEEE-1991
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          
-          {/* NAND Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'NAND' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'NAND' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('NAND', 'w-14 h-8')}
-              </div>
-              <h4 className="font-mono font-bold text-white text-sm">NAND Gate</h4>
+      <div className='hidden'>
+        <div className="glass-panel p-6 rounded-2xl border border-cyber-border/50 flex flex-col gap-4 mt-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-cyber-border/30 pb-3">
+            <div>
+              <h3 className="text-lg font-black text-white tracking-wide font-sans flex items-center gap-2">
+                <span>🔬 เจาะลึกรูปทรงของสัญลักษณ์เกต (IEEE Logic Gate Symbols Visual Guide)</span>
+              </h3>
+              <p className="text-xs text-slate-400 mt-1 font-sans">
+                เคล็ดลับการจำสัญลักษณ์เกตแต่ละตัว เพื่อให้น้องๆ นำไปใช้สอบและออกแบบวงจรจริงได้อย่างมั่นใจ!
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> เป็นรูปตัว <strong className="font-mono text-xs text-white">D</strong> ที่มี <strong className="text-cyber-pink font-semibold">ฟองสบู่ (Inverter Bubble)</strong> เล็กๆ อยู่ที่ปลายขาเอาต์พุต
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ตัว <strong className="font-mono text-xs text-white">D</strong> มาจาก AND (และ) + วงกลมฟองสบู่คือ NOT (กลับค่า) จึงมีความหมายตรงกันข้ามกับเกต AND เสมอ!
-            </p>
+            <span className="text-[10px] font-mono bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/30 px-2.5 py-1 rounded-full uppercase tracking-wider self-start md:self-center">
+              Standard IEEE-1991
+            </span>
           </div>
 
-          {/* NOT Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'NOT' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'NOT' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('NOT', 'w-14 h-8')}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+
+            {/* NAND Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'NAND' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'NAND' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('NAND', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">NAND Gate</h4>
               </div>
-              <h4 className="font-mono font-bold text-white text-sm">NOT Gate (Inverter)</h4>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> เป็นรูปตัว <strong className="font-mono text-xs text-white">D</strong> ที่มี <strong className="text-cyber-pink font-semibold">ฟองสบู่ (Inverter Bubble)</strong> เล็กๆ อยู่ที่ปลายขาเอาต์พุต
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ตัว <strong className="font-mono text-xs text-white">D</strong> มาจาก AND (และ) + วงกลมฟองสบู่คือ NOT (กลับค่า) จึงมีความหมายตรงกันข้ามกับเกต AND เสมอ!
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> รูป <strong className="font-mono text-xs text-white">สามเหลี่ยม (Triangle)</strong> ชี้ไปทางขวา พร้อม <strong className="text-cyber-pink font-semibold">ฟองสบู่กลับค่า</strong> ที่ปลายสุด
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> สามเหลี่ยมเหมือนหัวลูกศรบีบให้กระแสเปลี่ยนทิศ และถูกแปลงค่าที่ฟองสบู่กลมๆ บิดจาก 0 เป็น 1 หรือ 1 เป็น 0 ทันที
-            </p>
-          </div>
 
-          {/* AND Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'AND' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'AND' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('AND', 'w-14 h-8')}
+            {/* NOT Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'NOT' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'NOT' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('NOT', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">NOT Gate (Inverter)</h4>
               </div>
-              <h4 className="font-mono font-bold text-white text-sm">AND Gate</h4>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> รูป <strong className="font-mono text-xs text-white">สามเหลี่ยม (Triangle)</strong> ชี้ไปทางขวา พร้อม <strong className="text-cyber-pink font-semibold">ฟองสบู่กลับค่า</strong> ที่ปลายสุด
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> สามเหลี่ยมเหมือนหัวลูกศรบีบให้กระแสเปลี่ยนทิศ และถูกแปลงค่าที่ฟองสบู่กลมๆ บิดจาก 0 เป็น 1 หรือ 1 เป็น 0 ทันที
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> เป็นรูปทรงกระสุนหัวมน หรือรูปตัว <strong className="font-mono text-xs text-white">D (D-Shape)</strong> ท้ายตรง หน้าโค้งมน ไม่มีฟองสบู่
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ตัวอักษรตัวสุดท้ายของคำว่า A<u>ND</u> คือตัว <strong className="font-mono text-xs text-white">D</strong> ดังนั้นลักษณะสัญลักษณ์ของเกต AND จึงเป็นรูปตัว <strong className="font-mono text-xs text-white">D</strong>
-            </p>
-          </div>
 
-          {/* OR Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'OR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'OR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('OR', 'w-14 h-8')}
+            {/* AND Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'AND' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'AND' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('AND', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">AND Gate</h4>
               </div>
-              <h4 className="font-mono font-bold text-white text-sm">OR Gate</h4>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> เป็นรูปทรงกระสุนหัวมน หรือรูปตัว <strong className="font-mono text-xs text-white">D (D-Shape)</strong> ท้ายตรง หน้าโค้งมน ไม่มีฟองสบู่
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ตัวอักษรตัวสุดท้ายของคำว่า A<u>ND</u> คือตัว <strong className="font-mono text-xs text-white">D</strong> ดังนั้นลักษณะสัญลักษณ์ของเกต AND จึงเป็นรูปตัว <strong className="font-mono text-xs text-white">D</strong>
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> ปีกโค้งเว้าเข้าที่ฝั่งอินพุตด้านซ้าย ปลายแหลมเหมือน <strong className="font-mono text-xs text-white">รูปใบไม้ หรือหัวหอกแหลม</strong>
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ฝั่งอินพุตเว้าลึกเปรียบเหมือนมีอ้อมแขนเปิดรับความจริงได้กว้างขึ้น (แค่มีอินพุตตัวใดตัวหนึ่งเข้ามาเป็น 1 ก็เปิดไฟผ่านได้แล้ว!)
-            </p>
-          </div>
 
-          {/* XOR Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'XOR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'XOR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('XOR', 'w-14 h-8')}
+            {/* OR Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'OR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'OR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('OR', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">OR Gate</h4>
               </div>
-              <h4 className="font-mono font-bold text-white text-sm">XOR Gate (Exclusive OR)</h4>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> ปีกโค้งเว้าเข้าที่ฝั่งอินพุตด้านซ้าย ปลายแหลมเหมือน <strong className="font-mono text-xs text-white">รูปใบไม้ หรือหัวหอกแหลม</strong>
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> ฝั่งอินพุตเว้าลึกเปรียบเหมือนมีอ้อมแขนเปิดรับความจริงได้กว้างขึ้น (แค่มีอินพุตตัวใดตัวหนึ่งเข้ามาเป็น 1 ก็เปิดไฟผ่านได้แล้ว!)
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> นำรูปทรงของ OR Gate มาเพิ่มเติม <strong className="text-cyber-pink font-semibold">เส้นโค้งพิเศษซ้อนที่ด้านหลัง</strong> ปลายแหลมคงเดิม
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> เส้นโค้งซ้อนอีกชั้นสื่อถึง "ขอบเขตเฉพาะเจาะจง (Exclusive)" ว่าต้องห้ามมีอินพุตที่ซ้ำหรือเท่ากันเด็ดขาด ถึงจะส่งผลบิตผลลัพธ์เป็น 1
-            </p>
-          </div>
 
-          {/* XNOR Card */}
-          <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'XNOR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className={selectedGate === 'XNOR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
-                {renderGateSymbol('XNOR', 'w-14 h-8')}
+            {/* XOR Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'XOR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'XOR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('XOR', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">XOR Gate (Exclusive OR)</h4>
               </div>
-              <h4 className="font-mono font-bold text-white text-sm">XNOR Gate</h4>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> นำรูปทรงของ OR Gate มาเพิ่มเติม <strong className="text-cyber-pink font-semibold">เส้นโค้งพิเศษซ้อนที่ด้านหลัง</strong> ปลายแหลมคงเดิม
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> เส้นโค้งซ้อนอีกชั้นสื่อถึง "ขอบเขตเฉพาะเจาะจง (Exclusive)" ว่าต้องห้ามมีอินพุตที่ซ้ำหรือเท่ากันเด็ดขาด ถึงจะส่งผลบิตผลลัพธ์เป็น 1
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> นำรูปทรงของ XOR Gate มาเพิ่มเติม <strong className="text-cyber-pink font-semibold">ฟองสบู่ (Inverter Bubble)</strong> เล็กๆ อยู่ที่ปลายขาเอาต์พุต
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
-              💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> เส้นโค้งซ้อนอีกชั้นบวกฟองสบู่กลมๆ คือ XOR ที่กลับด้าน (Equivalence Detector) มันจะส่องสว่างส่งไฟเป็น 1 เมื่อได้รับสัญญาณอินพุตที่เท่ากันเสมอกัน!
-            </p>
-          </div>
 
+            {/* XNOR Card */}
+            <div className={`p-4 rounded-xl border transition-all duration-300 ${selectedGate === 'XNOR' ? 'bg-cyber-cyan/5 border-cyber-cyan/50 shadow-neon-cyan/5 scale-[1.01]' : 'bg-cyber-slate/20 border-cyber-border/30 opacity-70 hover:opacity-100'}`}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className={selectedGate === 'XNOR' ? 'text-cyber-cyan filter drop-shadow-[0_0_4px_currentColor]' : 'text-slate-400'}>
+                  {renderGateSymbol('XNOR', 'w-14 h-8')}
+                </div>
+                <h4 className="font-mono font-bold text-white text-sm">XNOR Gate</h4>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                <strong className="text-cyber-cyan font-semibold">ลักษณะ:</strong> นำรูปทรงของ XOR Gate มาเพิ่มเติม <strong className="text-cyber-pink font-semibold">ฟองสบู่ (Inverter Bubble)</strong> เล็กๆ อยู่ที่ปลายขาเอาต์พุต
+              </p>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed font-sans">
+                💡 <span className="underline decoration-cyber-cyan/40">ทริคช่วยจำ:</span> เส้นโค้งซ้อนอีกชั้นบวกฟองสบู่กลมๆ คือ XOR ที่กลับด้าน (Equivalence Detector) มันจะส่องสว่างส่งไฟเป็น 1 เมื่อได้รับสัญญาณอินพุตที่เท่ากันเสมอกัน!
+              </p>
+            </div>
+
+          </div>
         </div>
       </div>
 
@@ -1614,11 +1626,10 @@ export const Layer1_Gates: React.FC = () => {
               <button
                 key={circuit.id}
                 onClick={() => setSelectedCircuit(circuit.id as any)}
-                className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-all duration-300 cursor-pointer ${
-                  isSelected
-                    ? "bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/5 scale-[1.01]"
-                    : "bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-cyber-slate/10"
-                }`}
+                className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-all duration-300 cursor-pointer ${isSelected
+                  ? "bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan shadow-neon-cyan/5 scale-[1.01]"
+                  : "bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-cyber-slate/10"
+                  }`}
               >
                 <span className={`text-xs font-black font-mono tracking-wider ${isSelected ? 'text-white' : 'text-slate-400'}`}>
                   {circuit.name}
@@ -1631,7 +1642,7 @@ export const Layer1_Gates: React.FC = () => {
 
         {/* Sandbox Board containing Blueprint & Side Controllers */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          
+
           {/* Interactive Blueprint Canvas */}
           <div className="lg:col-span-8 bg-cyber-bg/40 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-center relative min-h-[300px]">
             {selectedCircuit === 'MUX' && renderMuxBlueprint()}
@@ -1645,20 +1656,19 @@ export const Layer1_Gates: React.FC = () => {
 
           {/* Sidebar Controls and dynamic Truth Table */}
           <div className="lg:col-span-4 flex flex-col gap-4">
-            
+
             {/* Input Switches Panel */}
             <div className="bg-cyber-bg/50 p-4 rounded-xl flex flex-col gap-3 border border-cyber-border/40">
               <span className="text-[10px] text-slate-500 font-mono tracking-widest uppercase block">แผงทดลองป้อนข้อมูล (Input Switches)</span>
-              
+
               {selectedCircuit === 'MUX' && (
                 <div className="flex flex-col gap-2.5">
                   <div className="flex justify-between items-center bg-slate-950/40 p-2 rounded-lg border border-slate-800/50">
                     <span className="text-xs text-slate-300 font-mono">INPUT A</span>
                     <button
                       onClick={() => toggleMuxInput('A')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        muxA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${muxA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {muxA}
                     </button>
@@ -1667,9 +1677,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">INPUT B</span>
                     <button
                       onClick={() => toggleMuxInput('B')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        muxB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${muxB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {muxB}
                     </button>
@@ -1678,9 +1687,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">SELECTOR (Sel)</span>
                     <button
                       onClick={() => toggleMuxInput('Sel')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        muxSel === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${muxSel === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {muxSel}
                     </button>
@@ -1694,9 +1702,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">INPUT A</span>
                     <button
                       onClick={() => toggleHalfAdderInput('A')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        haA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${haA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {haA}
                     </button>
@@ -1705,9 +1712,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">INPUT B</span>
                     <button
                       onClick={() => toggleHalfAdderInput('B')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        haB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${haB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {haB}
                     </button>
@@ -1721,9 +1727,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">INPUT A</span>
                     <button
                       onClick={() => toggleFullAdderInput('A')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        faA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${faA === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {faA}
                     </button>
@@ -1732,9 +1737,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">INPUT B</span>
                     <button
                       onClick={() => toggleFullAdderInput('B')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        faB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${faB === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {faB}
                     </button>
@@ -1743,9 +1747,8 @@ export const Layer1_Gates: React.FC = () => {
                     <span className="text-xs text-slate-300 font-mono">CARRY IN (Cin)</span>
                     <button
                       onClick={() => toggleFullAdderInput('Cin')}
-                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${
-                        faCin === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
-                      }`}
+                      className={`px-3 py-1 cursor-pointer font-mono font-bold text-xs rounded border transition-all ${faCin === 1 ? 'bg-cyber-cyan text-white border-cyber-cyan' : 'bg-transparent text-slate-500 border-slate-800'
+                        }`}
                     >
                       {faCin}
                     </button>
