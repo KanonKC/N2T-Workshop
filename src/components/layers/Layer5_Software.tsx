@@ -182,7 +182,7 @@ export const Layer5_Software: React.FC = () => {
 
     // Beautiful step-by-step trigger sequence
     const intervals = [1000, 2000, 3000];
-    
+
     intervals.forEach((time, index) => {
       setTimeout(() => {
         setCompileStep(index + 1);
@@ -197,7 +197,7 @@ export const Layer5_Software: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      
+
       {/* Upper select program & compile control */}
       <div className="glass-panel p-4 rounded-2xl border border-cyber-border/60 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -219,11 +219,10 @@ export const Layer5_Software: React.FC = () => {
         <button
           onClick={handleRunCompile}
           disabled={isCompiling}
-          className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider cursor-pointer transition-all duration-300 ${
-            isCompiling 
-              ? 'bg-slate-800 text-slate-600 border border-transparent' 
-              : 'bg-cyber-cyan text-slate-900 shadow-neon-cyan/20 hover:scale-[1.01] active:scale-95'
-          }`}
+          className={`flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider cursor-pointer transition-all duration-300 ${isCompiling
+            ? 'bg-slate-800 text-slate-600 border border-transparent'
+            : 'bg-cyber-cyan text-slate-900 shadow-neon-cyan/20 hover:scale-[1.01] active:scale-95'
+            }`}
         >
           <Play className="w-4 h-4 fill-slate-900" />
           <span>เริ่มกระบวนการแปลภาษาโค้ด (COMPILE NOW)</span>
@@ -237,7 +236,7 @@ export const Layer5_Software: React.FC = () => {
         </h3>
 
         {/* Dynamic educational feedback */}
-        <div className="mb-6 p-4 rounded-xl border border-dashed text-xs bg-cyber-bg/30 border-cyber-cyan/30 text-slate-300 min-h-[50px] font-sans">
+        <div className="mb-6 p-4 rounded-xl border border-dashed text-xs bg-cyber-bg/30 border-cyber-cyan/30 text-slate-300 min-h-[50px] font-sans h-[100px]">
           {activeJackLine && activePreset.explainMap[activeJackLine] ? (
             <div className="space-y-1">
               <span className="font-bold text-cyber-cyan">🔍 วิเคราะห์การแปลงโค้ดจากภาษา Jack บรรทัดที่ {activeJackLine}:</span>
@@ -258,33 +257,31 @@ export const Layer5_Software: React.FC = () => {
 
         {/* 4 columns layout flex */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch font-mono text-[10px] md:text-xs">
-          
+
           {/* Column 1: Jack Code */}
-          <div className={`p-3 rounded-xl border transition-all duration-500 ${
-            compileStep >= 0 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-cyan/30' : 'opacity-20 border-slate-900 bg-transparent'
-          }`}>
+          <div className={`p-3 rounded-xl border transition-all duration-500 ${compileStep >= 0 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-cyan/30' : 'opacity-20 border-slate-900 bg-transparent'
+            }`}>
             <h4 className="text-[10px] font-bold text-cyber-cyan uppercase tracking-widest border-b border-cyber-cyan/20 pb-2 mb-3 flex items-center gap-1">
               <Code className="w-3.5 h-3.5" />
               <span>1. Jack Language</span>
             </h4>
-            
+
             <div className="space-y-2">
               {activePreset.blocks.jack.map((line, idx) => {
                 const isHovered = activeJackLine === idx;
                 const isHeading = line.startsWith("//");
-                
+
                 return (
                   <div
                     key={idx}
                     onMouseEnter={() => !isHeading && setActiveJackLine(idx)}
                     onMouseLeave={() => setActiveJackLine(null)}
-                    className={`p-1.5 rounded transition-all ${
-                      isHeading 
-                        ? 'text-slate-500 font-sans' 
-                        : isHovered 
-                          ? 'bg-cyber-cyan/15 text-white font-bold border-l-2 border-cyber-cyan pl-2' 
-                          : 'text-slate-300 hover:bg-cyber-slate/20 pl-2 cursor-pointer'
-                    }`}
+                    className={`p-1.5 rounded transition-all ${isHeading
+                      ? 'text-slate-500 font-sans'
+                      : isHovered
+                        ? 'bg-cyber-cyan/15 text-white font-bold border-l-2 border-cyber-cyan pl-2'
+                        : 'text-slate-300 hover:bg-cyber-slate/20 pl-2 cursor-pointer'
+                      }`}
                   >
                     {line}
                   </div>
@@ -294,30 +291,28 @@ export const Layer5_Software: React.FC = () => {
           </div>
 
           {/* Column 2: VM Code */}
-          <div className={`p-3 rounded-xl border transition-all duration-500 ${
-            compileStep >= 1 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-purple/30' : 'opacity-20 border-slate-900 bg-transparent'
-          }`}>
+          <div className={`p-3 rounded-xl border transition-all duration-500 ${compileStep >= 1 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-purple/30' : 'opacity-20 border-slate-900 bg-transparent'
+            }`}>
             <h4 className="text-[10px] font-bold text-cyber-purple uppercase tracking-widest border-b border-cyber-purple/20 pb-2 mb-3 flex items-center gap-1">
               <ArrowRight className="w-3.5 h-3.5 text-cyber-purple" />
               <span>2. Virtual Machine</span>
             </h4>
-            
+
             <div className="space-y-1.5">
               {activePreset.blocks.vm.map((line, idx) => {
                 const isHeading = line.startsWith("//");
                 // Check if this VM line corresponds to hovered Jack line
                 const isMapped = activeJackLine !== null && activePreset.hoverMap[activeJackLine]?.vm.includes(idx);
-                
+
                 return (
                   <div
                     key={idx}
-                    className={`p-1.5 rounded transition-all ${
-                      isHeading 
-                        ? 'text-slate-500 font-sans' 
-                        : isMapped 
-                          ? 'bg-cyber-purple/15 text-cyber-purple font-bold border-l-2 border-cyber-purple pl-2 scale-[1.01]' 
-                          : 'text-slate-400 pl-2'
-                    }`}
+                    className={`p-1.5 rounded transition-all ${isHeading
+                      ? 'text-slate-500 font-sans'
+                      : isMapped
+                        ? 'bg-cyber-purple/15 text-cyber-purple font-bold border-l-2 border-cyber-purple pl-2 scale-[1.01]'
+                        : 'text-slate-400 pl-2'
+                      }`}
                   >
                     {line}
                   </div>
@@ -327,29 +322,27 @@ export const Layer5_Software: React.FC = () => {
           </div>
 
           {/* Column 3: Assembly Code */}
-          <div className={`p-3 rounded-xl border transition-all duration-500 ${
-            compileStep >= 2 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-pink/30' : 'opacity-20 border-slate-900 bg-transparent'
-          }`}>
+          <div className={`p-3 rounded-xl border transition-all duration-500 ${compileStep >= 2 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-pink/30' : 'opacity-20 border-slate-900 bg-transparent'
+            }`}>
             <h4 className="text-[10px] font-bold text-cyber-pink uppercase tracking-widest border-b border-cyber-pink/20 pb-2 mb-3 flex items-center gap-1">
               <Cpu className="w-3.5 h-3.5 text-cyber-pink animate-pulse" />
               <span>3. Assembly (ASM)</span>
             </h4>
-            
+
             <div className="space-y-1">
               {activePreset.blocks.asm.map((line, idx) => {
                 const isHeading = line.startsWith("//");
                 const isMapped = activeJackLine !== null && activePreset.hoverMap[activeJackLine]?.asm.includes(idx);
-                
+
                 return (
                   <div
                     key={idx}
-                    className={`p-1 rounded transition-all ${
-                      isHeading 
-                        ? 'text-slate-500 font-sans' 
-                        : isMapped 
-                          ? 'bg-cyber-pink/15 text-cyber-pink font-bold border-l-2 border-cyber-pink pl-2 scale-[1.01]' 
-                          : 'text-slate-400 pl-2'
-                    }`}
+                    className={`p-1 rounded transition-all ${isHeading
+                      ? 'text-slate-500 font-sans'
+                      : isMapped
+                        ? 'bg-cyber-pink/15 text-cyber-pink font-bold border-l-2 border-cyber-pink pl-2 scale-[1.01]'
+                        : 'text-slate-400 pl-2'
+                      }`}
                   >
                     {line}
                   </div>
@@ -359,29 +352,27 @@ export const Layer5_Software: React.FC = () => {
           </div>
 
           {/* Column 4: Binary Code */}
-          <div className={`p-3 rounded-xl border transition-all duration-500 ${
-            compileStep >= 3 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-green/30' : 'opacity-20 border-slate-900 bg-transparent'
-          }`}>
+          <div className={`p-3 rounded-xl border transition-all duration-500 ${compileStep >= 3 || compileStep === -1 ? 'bg-cyber-slate/30 border-cyber-green/30' : 'opacity-20 border-slate-900 bg-transparent'
+            }`}>
             <h4 className="text-[10px] font-bold text-cyber-green uppercase tracking-widest border-b border-cyber-green/20 pb-2 mb-3 flex items-center gap-1">
               <Terminal className="w-3.5 h-3.5 text-cyber-green" />
               <span>4. Hack Binary</span>
             </h4>
-            
+
             <div className="space-y-1">
               {activePreset.blocks.binary.map((line, idx) => {
                 const isHeading = line.startsWith("//");
                 const isMapped = activeJackLine !== null && activePreset.hoverMap[activeJackLine]?.bin.includes(idx);
-                
+
                 return (
                   <div
                     key={idx}
-                    className={`p-1 rounded transition-all ${
-                      isHeading 
-                        ? 'text-slate-500 font-sans' 
-                        : isMapped 
-                          ? 'bg-cyber-green/15 text-cyber-green font-bold border-l-2 border-cyber-green pl-2 scale-[1.01]' 
-                          : 'text-slate-500 pl-2'
-                    }`}
+                    className={`p-1 rounded transition-all ${isHeading
+                      ? 'text-slate-500 font-sans'
+                      : isMapped
+                        ? 'bg-cyber-green/15 text-cyber-green font-bold border-l-2 border-cyber-green pl-2 scale-[1.01]'
+                        : 'text-slate-500 pl-2'
+                      }`}
                   >
                     {line}
                   </div>

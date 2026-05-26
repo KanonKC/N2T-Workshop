@@ -11,7 +11,8 @@ import {
   Info,
   Network,
   ChevronDown,
-  X
+  X,
+  Calculator
 } from 'lucide-react';
 
 // Simulators
@@ -21,6 +22,7 @@ import { Layer3_Memory } from './components/layers/Layer3_Memory';
 import { Layer4_CPU } from './components/layers/Layer4_CPU';
 import { Layer5_Software } from './components/layers/Layer5_Software';
 import { Layer6_Tetris } from './components/layers/Layer6_Tetris';
+import { Layer0_Binary } from './components/layers/Layer0_Binary';
 
 interface LayerItem {
   id: number;
@@ -34,10 +36,10 @@ interface LayerItem {
 }
 
 export default function App() {
-  const [activeLayer, setActiveLayer] = useState<number>(1);
+  const [activeLayer, setActiveLayer] = useState<number>(0);
   const [clockRate] = useState<number>(2);
   const [gateCount, setGateCount] = useState<number>(1240);
-  const [masteredLayers, setMasteredLayers] = useState<number[]>([1]);
+  const [masteredLayers, setMasteredLayers] = useState<number[]>([0]);
   const [stackOpen, setStackOpen] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(false);
 
@@ -68,6 +70,16 @@ export default function App() {
 
   const layers: LayerItem[] = [
     {
+      id: 0,
+      name: "Binary Counting",
+      thaiName: "สอนนับเลขฐานสอง",
+      badge: "Concept Level",
+      icon: Binary,
+      color: "from-teal-500 to-cyan-500",
+      component: Layer0_Binary,
+      shortDesc: "เรียนรู้เรื่องเลขฐานสอง (Binary) พื้นฐานของคอมพิวเตอร์ผ่านการทดลองเปิดปิดสวิตช์หลอดไฟแสนสนุก!"
+    },
+    {
       id: 1,
       name: "Logic Gates",
       thaiName: "ประตูตรรกะพื้นฐาน",
@@ -82,7 +94,7 @@ export default function App() {
       name: "ALU (Arithmetic)",
       thaiName: "เครื่องคิดเลขพลัง ALU",
       badge: "Arithmetic Level",
-      icon: Binary,
+      icon: Calculator,
       color: "from-blue-500 to-indigo-500",
       component: Layer2_ALU,
       shortDesc: "สมองส่วนที่ทำหน้าที่คำนวณเลขบวกลบและตรวจตรรกะเบื้องหลัง โดยใช้สัญญาณควบคุมเพียงไม่กี่บิต"
@@ -340,7 +352,7 @@ export default function App() {
               <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
               <div className="flex flex-col">
                 <span className="text-[9px] text-slate-400 uppercase font-mono tracking-wider">Progress</span>
-                <span className="text-[11px] font-bold text-white font-mono">{masteredLayers.length} / 6</span>
+                <span className="text-[11px] font-bold text-white font-mono">{masteredLayers.length} / {layers.length}</span>
               </div>
             </div>
           </div>
@@ -357,7 +369,7 @@ export default function App() {
               <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-gradient-to-r ${currentLayerObj.color} text-white uppercase`}>
                 {currentLayerObj.badge}
               </span>
-              <span className="text-slate-500 text-xs font-mono">Layer {currentLayerObj.id} of 6</span>
+              <span className="text-slate-500 text-xs font-mono">Layer {currentLayerObj.id} of {layers.length - 1}</span>
             </div>
             <h2 className="text-xl md:text-2xl font-black text-white mt-1.5 font-sans">
               {currentLayerObj.name} <span className="text-slate-400 font-medium">({currentLayerObj.thaiName})</span>

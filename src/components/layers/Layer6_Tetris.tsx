@@ -29,6 +29,64 @@ export const Layer6_Tetris: React.FC = () => {
   const [keyboardReg, setKeyboardReg] = useState<number>(0);
   const [lastKeyPressed, setLastKeyPressed] = useState<string>('NONE');
 
+  const [currentAction, setCurrentAction] = useState<'IDLE' | 'MOVE' | 'ROTATE' | 'DROP' | 'CLEAR'>('IDLE');
+
+  useEffect(() => {
+    if (currentAction !== 'IDLE') {
+      const timer = setTimeout(() => {
+        setCurrentAction('IDLE');
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [currentAction]);
+
+  const getCodeSnippet = (lang: 'jack' | 'vm' | 'asm') => {
+    switch (currentAction) {
+      case 'IDLE':
+        if (lang === 'jack') {
+          return `// วงรอบเกมหลัก (Main Game Loop)\nmethod void run() {\n    while (true) {\n        do Sys.wait(1000); // รอ 1 วินาที\n        do dropPiece();    // บล็อกหล่นลง\n        do checkLines();   // เช็คว่าแถวเต็มไหม\n    }\n}`;
+        } else if (lang === 'vm') {
+          return `// Tetris.run loop\nlabel GAME_LOOP\npush constant 1000\ncall Sys.wait 1\npush this 0\ncall Tetris.dropPiece 1\ncall Tetris.checkLines 1\ngoto GAME_LOOP`;
+        } else {
+          return `// โหลดค่า 1000 แล้วกระโดดไป Wait\n@1000\nD=A\n@SP\nA=M\nM=D\n@SP\nM=M+1\n@Sys.wait\n0;JMP`;
+        }
+      case 'MOVE':
+        if (lang === 'jack') {
+          return `// ดักจับคีย์บอร์ดและเลื่อนบล็อก\nlet key = Keyboard.keyPressed();\nif (key = 130) {\n    do currentPiece.move(-1); // เลื่อนซ้าย\n}\nif (key = 132) {\n    do currentPiece.move(1);  // เลื่อนขวา\n}`;
+        } else if (lang === 'vm') {
+          return `// ดึงค่าการกดปุ่มจาก RAM\ncall Keyboard.keyPressed 0\npop local 0 // key\npush local 0\npush constant 130\neq\nif-goto MOVE_LEFT`;
+        } else {
+          return `// โหลดค่า RAM[24576] มาลบด้วย 130\n@24576\nD=M\n@130\nD=D-A\n@MOVE_LEFT\nD;JEQ`;
+        }
+      case 'ROTATE':
+        if (lang === 'jack') {
+          return `// หมุนทิศทางของตัวต่อบล็อก\nif (key = 131) { // ลูกศรขึ้น\n    do currentPiece.rotate();\n    if (self.checkCollision()) {\n        do currentPiece.rotateBack();\n    }\n}`;
+        } else if (lang === 'vm') {
+          return `// ตรวจสอบพิกัดและเรียกคืนถ้าชนขอบ\ncall currentPiece.rotate 1\ncall Tetris.checkCollision 1\nif-goto ROTATE_BACK\ngoto END_ROTATE\nlabel ROTATE_BACK\ncall currentPiece.rotateBack 1`;
+        } else {
+          return `// ตรวจสอบเงื่อนไขการชนแล้วย้อนกลับ\n@checkCollision\n0;JMP\nD=M\n@ROTATE_BACK\nD;JNE`;
+        }
+      case 'DROP':
+        if (lang === 'jack') {
+          return `// กดปุ่ม Spacebar สั่งวางบล็อกล่างสุด\nif (key = 32) {\n    while (not self.checkCollision()) {\n        let y = y + 1;\n    }\n    let y = y - 1;\n    do self.mergePiece();\n}`;
+        } else if (lang === 'vm') {
+          return `// สั่งรันแกน Y ลงจนกว่าการชนจะตรวจพบ\nlabel DROP_LOOP\ncall Tetris.checkCollision 1\nnot\nif-goto DROP_DOWN\ngoto MERGE\nlabel DROP_DOWN\npush y\npush constant 1\nadd\npop y\ngoto DROP_LOOP`;
+        } else {
+          return `// โหลดแกน Y มาบวก 1 แล้วบันทึกกลับ\n@y\nD=M\n@1\nD=D+A\n@y\nM=D\n@DROP_LOOP\n0;JMP`;
+        }
+      case 'CLEAR':
+        if (lang === 'jack') {
+          return `// ลบแถวที่บิตข้อมูลเต็ม 10 บล็อก\nmethod void clearLines() {\n    if (row.isFull()) {\n        do row.remove();\n        let score = score + 100;\n        do Screen.updateGraphics();\n    }\n}`;
+        } else if (lang === 'vm') {
+          return `// เพิ่มค่าคะแนนสิบหลักใน RAM\ncall row.isFull 1\nif-goto REMOVE_ROW\ngoto END\nlabel REMOVE_ROW\npush score\npush constant 100\nadd\npop score\ncall Screen.updateGraphics 0`;
+        } else {
+          return `// บวกคะแนนเพิ่ม 100 ใน RAM[score]\n@score\nD=M\n@100\nD=D+A\n@score\nM=D`;
+        }
+      default:
+        return '';
+    }
+  };
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const requestRef = useRef<number | null>(null);
 
@@ -119,6 +177,7 @@ export const Layer6_Tetris: React.FC = () => {
     }
     if (cleared > 0) {
       setScore(prev => prev + cleared * 100);
+      setCurrentAction('CLEAR');
       // Spike instructions count representing heavy graphics update
       setCpuInstructions(prev => prev + 15000);
       setNandTransitions(n => n + 15000 * 1240);
@@ -257,21 +316,25 @@ export const Layer6_Tetris: React.FC = () => {
           move(-1);
           ascii = 130; // Hack keyboard code for left
           setLastKeyPressed('LEFT');
+          setCurrentAction('MOVE');
           break;
         case 'ArrowRight':
           move(1);
           ascii = 132; // Hack code for right
           setLastKeyPressed('RIGHT');
+          setCurrentAction('MOVE');
           break;
         case 'ArrowDown':
           drop();
           ascii = 133; // Hack code for down
           setLastKeyPressed('DOWN');
+          setCurrentAction('MOVE');
           break;
         case 'ArrowUp':
           rotate();
           ascii = 131; // Hack code for up/rotate
           setLastKeyPressed('ROTATE');
+          setCurrentAction('ROTATE');
           break;
         case ' ':
           // Hard drop
@@ -284,6 +347,7 @@ export const Layer6_Tetris: React.FC = () => {
           spawnPiece();
           ascii = 32; // ASCII for Space
           setLastKeyPressed('DROP');
+          setCurrentAction('DROP');
           break;
         default:
           return; // ignore non-controls
@@ -440,6 +504,80 @@ export const Layer6_Tetris: React.FC = () => {
 
         </div>
 
+      </div>
+
+      {/* ─── LIVE CODE VISUALIZATION ENGINE ─── */}
+      <div className="glass-panel p-5 rounded-2xl border border-cyber-border/60 relative overflow-hidden mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h3 className="text-xs font-mono uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+              <Activity className="w-4 h-4 text-cyber-cyan animate-pulse" />
+              <span>ตัวตรวจรหัสขณะรันเกม (Live Code Execution Engine Monitor)</span>
+            </h3>
+            <p className="text-[10px] text-slate-500 font-sans mt-0.5">
+              ระบบแสดงผลคำสั่งการรันงานจากระดับชั้นซอฟต์แวร์ลงสู่ไฟตรรกะในขณะที่ผู้เล่นควบคุมคีย์บอร์ดจริง ๆ!
+            </p>
+          </div>
+          
+          {/* Action Badge */}
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-mono text-slate-500 uppercase">สัญญาณคำสั่ง (SIGNAL STATE):</span>
+            <span className={`px-3 py-1 rounded-lg text-xs font-bold font-mono border transition-all duration-300 ${
+              currentAction === 'IDLE' ? 'bg-slate-900/60 border-slate-800 text-slate-400' :
+              currentAction === 'MOVE' ? 'bg-cyber-cyan/10 border-cyber-cyan/35 text-cyber-cyan shadow-neon-cyan/5' :
+              currentAction === 'ROTATE' ? 'bg-cyber-purple/10 border-cyber-purple/35 text-cyber-purple' :
+              currentAction === 'DROP' ? 'bg-cyber-pink/10 border-cyber-pink/35 text-cyber-pink shadow-neon-pink/5' :
+              'bg-emerald-500/10 border-emerald-500/35 text-emerald-400'
+            }`}>
+              {currentAction === 'IDLE' && "⚙️ SYSTEM IDLE (วนเกมหลัก)"}
+              {currentAction === 'MOVE' && "⚡️ MOVE INPUT (เลื่อนตัวต่อ)"}
+              {currentAction === 'ROTATE' && "🔄 ROTATE INPUT (หมุนตัวต่อ)"}
+              {currentAction === 'DROP' && "🚀 HARD DROP (ทิ้งตัวต่อ)"}
+              {currentAction === 'CLEAR' && "✨ LINE CLEARED (ลบแถวสำเร็จ)"}
+            </span>
+          </div>
+        </div>
+
+        {/* 3 columns side-by-side displaying the code */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch font-mono text-[10px] md:text-xs">
+          
+          {/* Column 1: Jack Code */}
+          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
+            currentAction !== 'IDLE' ? 'bg-[#0a0d1a]/85 border-cyber-cyan/40 shadow-neon-cyan/5' : 'bg-cyber-slate/15 border-slate-900/60'
+          }`}>
+            <span className="text-[9px] font-bold text-cyber-cyan uppercase tracking-widest block border-b border-cyber-cyan/20 pb-2 mb-3">
+              1. Jack Language (ภาษาคน)
+            </span>
+            <pre className="text-slate-300 whitespace-pre-wrap leading-relaxed">
+              {getCodeSnippet('jack')}
+            </pre>
+          </div>
+
+          {/* Column 2: VM Code */}
+          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
+            currentAction !== 'IDLE' ? 'bg-[#0a0d1a]/85 border-cyber-purple/40 shadow-neon-purple/5' : 'bg-cyber-slate/15 border-slate-900/60'
+          }`}>
+            <span className="text-[9px] font-bold text-cyber-purple uppercase tracking-widest block border-b border-cyber-purple/20 pb-2 mb-3">
+              2. VM Code (ภาษาจำลองสแต็ก)
+            </span>
+            <pre className="text-slate-400 whitespace-pre-wrap leading-relaxed">
+              {getCodeSnippet('vm')}
+            </pre>
+          </div>
+
+          {/* Column 3: Hack ASM */}
+          <div className={`p-3.5 rounded-xl border transition-all duration-300 ${
+            currentAction !== 'IDLE' ? 'bg-[#0a0d1a]/85 border-cyber-pink/40 shadow-neon-pink/5' : 'bg-cyber-slate/15 border-slate-900/60'
+          }`}>
+            <span className="text-[9px] font-bold text-cyber-pink uppercase tracking-widest block border-b border-cyber-pink/20 pb-2 mb-3">
+              3. Hack Assembly (ภาษาแอสเซมบลี)
+            </span>
+            <pre className="text-slate-450 whitespace-pre-wrap leading-relaxed">
+              {getCodeSnippet('asm')}
+            </pre>
+          </div>
+
+        </div>
       </div>
 
       {/* Thai localized pedagogical InfoCard */}
