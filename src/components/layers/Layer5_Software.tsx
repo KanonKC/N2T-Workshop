@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { InfoCard } from '../InfoCard';
 import { ArrowRight, Code, Cpu, Play, Terminal } from 'lucide-react';
+import { parseMarkdown } from '../../utils/markdown';
 
 interface CodePreset {
   title: string;
@@ -240,7 +241,7 @@ export const Layer5_Software: React.FC = () => {
           {activeJackLine && activePreset.explainMap[activeJackLine] ? (
             <div className="space-y-1">
               <span className="font-bold text-cyber-cyan">🔍 วิเคราะห์การแปลงโค้ดจากภาษา Jack บรรทัดที่ {activeJackLine}:</span>
-              <p>{activePreset.explainMap[activeJackLine]}</p>
+              <p>{parseMarkdown(activePreset.explainMap[activeJackLine])}</p>
             </div>
           ) : isCompiling ? (
             <span className="text-cyber-purple font-bold animate-pulse">
@@ -250,7 +251,7 @@ export const Layer5_Software: React.FC = () => {
             </span>
           ) : (
             <span className="text-slate-400">
-              👉 **คำแนะนำ:** ลองขยับเมาส์มาวางทาบ (Hover) บริเวณเส้นบรรทัดโค้ดภาษาคน (ช่อง Jack ซ้ายสุด) เพื่อดูสายสัมพันธ์การไหลของบิต และการรันไฟฟ้าแปลระดับชั้นต่อชั้นลงไปหาเลข 0 และ 1
+              {parseMarkdown("👉 **คำแนะนำ:** ลองขยับเมาส์มาวางทาบ (Hover) บริเวณเส้นบรรทัดโค้ดภาษาคน (ช่อง Jack ซ้ายสุด) เพื่อดูสายสัมพันธ์การไหลของบิต และการรันไฟฟ้าแปลระดับชั้นต่อชั้นลงไปหาเลข 0 และ 1")}
             </span>
           )}
         </div>

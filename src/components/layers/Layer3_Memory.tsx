@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { InfoCard } from '../InfoCard';
 import { TipCard } from '../TipCard';
 import { Play, Square, CircleDot, ArrowRight, Clock, Database } from 'lucide-react';
+import { parseMarkdown } from '../../utils/markdown';
 
 export const Layer3_Memory: React.FC = () => {
   // === Gated D Latch state ===
@@ -791,7 +792,7 @@ export const Layer3_Memory: React.FC = () => {
           </div>
 
           <div className="text-xs text-slate-400 mt-4 leading-relaxed font-sans bg-cyber-bg/20 p-3 rounded-lg border border-slate-900">
-            📌 **กฎเหล็กเกตหน่วยความจำ:** หากสวิตช์ `LOAD=0` สัญญาณข้างในจะไม่เปลี่ยนเลย ถึงแม้เราเคาะนาฬิกา! แต่ถ้าบิด `LOAD=1` และเคาะจังหวะ `Clock Tick` ค่าเก็บข้อมูลข้างในจะลื่นไหลเปลี่ยนเป็นค่าอินพุตใหม่ทันที!
+            {parseMarkdown("📌 **กฎเหล็กเกตหน่วยความจำ:** หากสวิตช์ `LOAD=0` สัญญาณข้างในจะไม่เปลี่ยนเลย ถึงแม้เราเคาะนาฬิกา! แต่ถ้าบิด `LOAD=1` และเคาะจังหวะ `Clock Tick` ค่าเก็บข้อมูลข้างในจะลื่นไหลเปลี่ยนเป็นค่าอินพุตใหม่ทันที!")}
           </div>
 
         </div>

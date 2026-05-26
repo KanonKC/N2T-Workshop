@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { InfoCard } from '../InfoCard';
 import { TipCard } from '../TipCard';
 import { RotateCcw, SkipForward, ArrowRight, Activity, Terminal, Binary } from 'lucide-react';
+import { parseMarkdown } from '../../utils/markdown';
 
 interface CpuStep {
   address: number;
@@ -984,7 +985,7 @@ export const Layer4_CPU: React.FC = () => {
                 <div className="md:col-span-8 flex flex-col justify-center">
                   <span className="text-[9px] text-slate-500 font-mono tracking-widest uppercase mb-1">กลไกและเส้นทางในแผงวงจร (Hardware Micro-steps Decoder)</span>
                   <div className="text-xs text-slate-300 font-sans leading-relaxed whitespace-pre-line">
-                    {parsed.details}
+                    {parseMarkdown(parsed.details)}
                   </div>
                 </div>
 

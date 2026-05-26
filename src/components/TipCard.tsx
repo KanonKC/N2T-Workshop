@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, X } from 'lucide-react';
+import { parseMarkdown } from '../utils/markdown';
 
 interface TipCardProps {
   children: React.ReactNode;
@@ -57,7 +58,7 @@ export const TipCard: React.FC<TipCardProps> = ({
             {/* Tip Content */}
             <div className="flex gap-2 items-start leading-relaxed pr-1">
               <span className="text-sm shrink-0">💡</span>
-              <div className="flex-grow select-text">{children}</div>
+              <div className="flex-grow select-text">{parseMarkdown(children)}</div>
             </div>
           </motion.div>
         )}

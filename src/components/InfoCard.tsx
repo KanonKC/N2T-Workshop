@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Cpu, Sparkles } from 'lucide-react';
+import { parseMarkdown } from '../utils/markdown';
 
 interface InfoCardProps {
   title: string;
@@ -82,7 +83,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
                   <h4 className="font-bold text-cyber-cyan mb-1 flex items-center gap-1.5">
                     💡 เปรียบเทียบให้เห็นภาพง่ายๆ
                   </h4>
-                  <div className="text-slate-300">{metaphor}</div>
+                  <div className="text-slate-300">{parseMarkdown(metaphor)}</div>
                 </div>
               </div>
             </motion.div>
@@ -101,7 +102,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({
                   <h4 className="font-bold text-cyber-purple mb-1 flex items-center gap-1.5">
                     ⚙️ ข้อมูลทางวิศวกรรมคอมพิวเตอร์ (Computer Engineering)
                   </h4>
-                  <div className="text-slate-300">{deepDive}</div>
+                  <div className="text-slate-300">{parseMarkdown(deepDive)}</div>
                 </div>
               </div>
             </motion.div>
